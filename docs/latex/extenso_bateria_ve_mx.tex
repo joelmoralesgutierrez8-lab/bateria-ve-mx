@@ -1,0 +1,1973 @@
+\documentclass[11pt,letterpaper,oneside]{report}
+% Compilar con XeLaTeX o LuaLaTeX.
+\usepackage{fontspec}
+\IfFileExists{spanish.ldf}
+  {\usepackage[spanish,es-noshorthands,es-tabla]{babel}}
+  {\usepackage{polyglossia}\setmainlanguage{spanish}}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Pagella}[Scale=1.0]
+\setsansfont{DejaVu Sans}[Scale=0.88]
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+\IfFontExistsTF{TeX Gyre Pagella Math}{\setmathfont{TeX Gyre Pagella Math}}{\setmathfont{Latin Modern Math}}
+% Caracteres que Pagella no trae (subíndices, flechas, griego en texto)
+\newfontfamily\respaldo{DejaVu Serif}[Scale=0.88]
+\usepackage{newunicodechar}
+\newcommand{\resp}[1]{{\respaldo #1}}
+\newunicodechar{̂}{\resp{̂}}
+\newunicodechar{Λ}{\resp{Λ}}
+\newunicodechar{α}{\resp{α}}
+\newunicodechar{β}{\resp{β}}
+\newunicodechar{η}{\resp{η}}
+\newunicodechar{τ}{\resp{τ}}
+\newunicodechar{χ}{\resp{χ}}
+\newunicodechar{⁻}{\resp{⁻}}
+\newunicodechar{₀}{\resp{₀}}
+\newunicodechar{₁}{\resp{₁}}
+\newunicodechar{₂}{\resp{₂}}
+\newunicodechar{→}{\resp{→}}
+\newunicodechar{−}{\resp{−}}
+\newunicodechar{≈}{\resp{≈}}
+\newunicodechar{≤}{\resp{≤}}
+\newunicodechar{≥}{\resp{≥}}
+\usepackage[margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{graphicx,float}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+
+\definecolor{guinda}{HTML}{6C1D45}
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{azulclaro}{HTML}{EAF1F8}
+\definecolor{rojo}{HTML}{A4262C}
+\definecolor{rojoclaro}{HTML}{FBEDEE}
+\definecolor{grisclaro}{HTML}{F3F2EF}
+
+\titleformat{\chapter}[hang]{\raggedright\Huge\bfseries\color{guinda}}{\thechapter\hspace{12pt}}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\raggedright\Large\bfseries\color{guinda}}{\thesection}{10pt}{}
+\titleformat{\subsection}{\raggedright\large\bfseries}{\thesubsection}{8pt}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{guinda}¿Adónde van las baterías?}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{\let\guionbajo\_\renewcommand{\_}{\guionbajo\allowbreak}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\captionsetup{font=small,labelformat=empty}
+\setkeys{Gin}{width=\linewidth,height=0.42\textheight,keepaspectratio}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{2pt}
+\newcounter{none}\def\LTcaptype{none}
+
+\newtcolorbox{caja}[2]{enhanced,breakable,colback=#1,colframe=#2,coltitle=white,
+  fonttitle=\bfseries\small,arc=2mm,boxrule=0.6pt,left=8pt,right=8pt,top=6pt,bottom=6pt}
+\newcommand{\cajaclave}[1]{\begin{tcolorbox}[enhanced,breakable,colback=azulclaro,colframe=azul,coltitle=white,fonttitle=\bfseries\small,arc=2mm,boxrule=0.6pt,title={#1}]}
+\newcommand{\cajadefin}[1]{\begin{tcolorbox}[enhanced,breakable,colback=white,colframe=azul,coltitle=azul,colbacktitle=white,fonttitle=\bfseries\small,arc=2mm,boxrule=1.2pt,title={#1}]}
+\newcommand{\cajaejemplo}[1]{\begin{tcolorbox}[enhanced,breakable,colback=grisclaro,colframe=gray!70,coltitle=white,fonttitle=\bfseries\small,arc=2mm,boxrule=0.6pt,title={#1}]}
+\newcommand{\cajaalerta}[1]{\begin{tcolorbox}[enhanced,breakable,colback=rojoclaro,colframe=rojo,coltitle=white,fonttitle=\bfseries\small,arc=2mm,boxrule=0.6pt,title={#1}]}
+\newcommand{\cajasintitulo}{\begin{tcolorbox}[enhanced,breakable,colback=azulclaro,colframe=azul,arc=2mm,boxrule=0.6pt]}
+
+\begin{document}
+\begin{titlepage}\centering
+{\large\bfseries Instituto Politécnico Nacional\par}\vspace{2pt}
+{\normalsize Campus Puebla\par}\vspace{4pt}
+{\small Proyecto interdisciplinario · Licenciatura en Ciencia de Datos e Ingeniería en Sistemas Automotrices\par}\vspace{3.2cm}
+{\color{guinda}\rule{\linewidth}{1.2pt}\par}\vspace{14pt}
+{\Huge\bfseries\color{guinda} ¿Adónde van las baterías?\par}\vspace{14pt}
+{\large Trazabilidad y gestión inteligente del fin de vida de baterías de vehículos eléctricos e híbridos en México, 2016–2035 (horizonte 2040). Línea 2: Gestión inteligente de baterías.\par}\vspace{10pt}
+{\color{guinda}\rule{\linewidth}{1.2pt}\par}\vspace{10pt}
+{\normalsize\itshape Procedimiento matemático y análisis estadístico · Documento técnico\par}\vfill
+{\large\bfseries Joel Morales Gutierrez\par}\vspace{1.2cm}
+{\small Noviembre de 2026 · Marco de referencia: LGPGIR (reforma 2026), Ley General de Economía Circular (2026), Reglamento (UE) 2023/1542, Agenda 2030 (ODS 12 y 13) · Metodología DMAIC\par}
+\end{titlepage}
+\tableofcontents
+\hypertarget{tablero}{%
+\chapter*{Tablero ejecutivo}\label{tablero}}
+\addcontentsline{toc}{chapter}{Tablero ejecutivo}\markboth{Tablero ejecutivo}{Tablero ejecutivo}
+
+\textbf{Problemática.} En México nadie puede decir cuántas baterías de VE e híbridos salen de los vehículos, en qué estado de salud y adónde van.
+
+\textbf{Pregunta guía.} ¿Cuántas baterías llegarán al final de su vida en cada estado entre 2026 y 2035, en qué condición, y existe capacidad autorizada para reutilizarlas o reciclarlas?
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0815}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4443}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4443}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Valor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué mide
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Detalle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{11,356 t} & de baterías que saldrán de vehículos en 2035 & 39,223 t acumuladas 2026--2035 · escenario base \\
+\textbf{0 t/año} & de reciclaje autorizado para baterías de litio en México & SEMARNAT: 181 autorizaciones de reciclaje, ninguna de litio · 56 de acopio aceptan litio \\
+\textbf{88\%} & de las toneladas retiradas en 2035 aptas para reúso o segunda vida & 100\% sin híbridos · margen mínimo 20\% \\
+\textbf{56\%} & de las toneladas de 2035 en CDMX, Edomex, Jalisco y Nuevo León & 32 de 32 entidades en déficit de reciclaje de litio \\
+\textbf{149,031} & híbridos y eléctricos vendidos en 2025 & 8,265 en 2016 · INEGI RAIAVL \\
+\textbf{9.7 vs 15.8} & años de vida de la batería BEV: estados ≥ 24 °C vs el resto & simulación de flota con Arrhenius \\
+\textbf{−45\%} & CO₂e por km del eléctrico frente a gasolina, con la red actual & IC 90\%: 23--60\% · contexto: por qué vale la pena gestionarlas \\
+\textbf{38.7 mil t} & de baterías retiradas en 2040 (horizonte) & bajo 30.7 / alto 43.8 mil t \\
+\end{longtable}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Fase & Contenido \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1--2 · Datos} & 10 fuentes públicas, ETL con sha256, 47 pruebas \\
+\textbf{3 · Vida útil} & Weibull con censura, Arrhenius, convolución \\
+\textbf{4 · Ventas} & Curva S, SARIMA, ETS, LightGBM, LSTM \\
+\textbf{5 · Red neuronal} & MLP en NumPy para SoH, transferencia térmica \\
+\textbf{6 · Riesgo} & CO₂ de ciclo de vida, Monte Carlo, Sobol \\
+\textbf{7 · Ética y Línea 2} & Quién paga, segunda vida, brecha SEMARNAT, marco legal \\
+\textbf{8 · Entregables} & Repositorio, gráficas, guion, este extenso \\
+\textbf{Horizonte} & Histórico 2016--2026 · proyección a 2040 \\
+\end{longtable}
+
+\hypertarget{respuesta-en-tres-frases}{%
+\section*{Respuesta en tres frases}\label{respuesta-en-tres-frases}}
+\addcontentsline{toc}{section}{Respuesta en tres frases}
+
+\begin{enumerate}
+\tightlist
+\item
+  Entre 2026 y 2035 saldrán de los vehículos en México unas 400 mil baterías (39,223 t); en 2035 serán 11,356 t al año, concentradas en CDMX, Estado de México, Jalisco y Nuevo León.
+\item
+  Hoy el país tiene 0 t/año de reciclaje autorizado para baterías de litio y ninguna norma específica que obligue a registrarlas o a medir su salud.
+\item
+  Más de la mitad del peso podría reutilizarse antes de reciclarse, pero sin trazabilidad no hay forma de saber cuál: hacen falta pasaporte de batería, responsabilidad extendida del productor y plantas de reciclaje.
+\end{enumerate}
+
+\hypertarget{figuras}{%
+\section*{Gráficas principales}\label{figuras}}
+\addcontentsline{toc}{section}{Gráficas principales}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/9_brecha_reciclaje_estatal.png}
+\caption{\textbf{Figura T1.} Baterías retiradas en 2035 por destino en
+las 10 entidades con más toneladas, frente a la capacidad autorizada de
+reciclaje de litio (SEMARNAT).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/1_toneladas_retiradas.png}
+\caption{\textbf{Figura T2.} Toneladas de baterías que salen de
+vehículos, 2024--2040, tres escenarios de ventas.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/3_vida_bateria_vs_clima.png}
+\caption{\textbf{Figura T3.} Vida mediana de la batería BEV por estado
+frente a su temperatura media.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/2_co2_por_escenario_red.png}
+\caption{\textbf{Figura T4.} g CO₂e/km del eléctrico (mediana e IC 90\%)
+frente a gasolina, con cuatro escenarios de red.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/4_ndvi_minas.png}
+\caption{\textbf{Figura T5.} NDVI anual en tres zonas mineras con prueba
+de Mann-Kendall.}
+\end{figure}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Año & Unidades (base) & Toneladas (base) & MWh (base) & Toneladas (bajo) & Toneladas (alto) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2025 & 3,981 & 198 & 23 & 198 & 200 \\
+2030 & 25,491 & 2,137 & 284 & 2,124 & 2,151 \\
+2035 & 103,362 & 11,356 & 1,576 & 10,619 & 11,786 \\
+2040 & 274,058 & 38,657 & 5,465 & 30,697 & 43,823 \\
+\end{longtable}
+
+\textbf{Tabla T1.} Baterías que salen de vehículos (BEV + PHEV + HEV). Suma de las medianas por tipo; la mediana de la suma puede diferir ligeramente.
+
+\hypertarget{planteamiento}{%
+\chapter*{Planteamiento del problema y propuesta}\label{planteamiento}}
+\addcontentsline{toc}{chapter}{Planteamiento del problema y propuesta}\markboth{Planteamiento del problema y propuesta}{Planteamiento del problema y propuesta}
+
+Esta parte se genera desde \texttt{docs/propuesta\_mejorada.md}: si cambias la propuesta, vuelve a correr \texttt{python\ -m\ modelos.generar\_extenso}. El procedimiento matemático de cada cifra está en la Parte II.
+
+\hypertarget{p0}{%
+\section*{Línea temática y contexto}\label{p0}}
+\addcontentsline{toc}{section}{Línea temática y contexto}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2771}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6929}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Elemento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definición
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Línea de sustentabilidad & 2. Gestión inteligente de baterías (VE / híbridos) \\
+Lugar & México, nivel nacional, con desglose por las 32 entidades \\
+Periodo observado & 2016--2025 (INEGI RAIAVL: primer año con ventas por entidad y último año completo) \\
+Periodo de proyección & 2026--2035 (horizonte del repositorio: 2040) \\
+Baterías & Ion-litio y NiMH de tracción (BEV, PHEV, HEV); plomo-ácido solo como referencia del canal de acopio actual \\
+Metodología & DMAIC (Six Sigma) \\
+\end{longtable}
+
+\textbf{Por qué ahora.} Las ventas de híbridos y eléctricos pasaron de 8,265 unidades en 2016 a \textbf{149,031 en 2025} (22,208 BEV, 13,722 PHEV y 113,101 HEV; INEGI, RAIAVL, datos abiertos con cifras revisadas a octubre de 2026, \texttt{datos/crudo/inegi/conjunto\_de\_datos\_raiavl\_mensual\_hibrido\_csv.zip}). Según el modelo, las bajas pasan de unas 6 mil baterías en 2026 a 103 mil en 2035 (banda 90 \%: 90--124 mil): 16 veces más en una década.
+
+\hypertarget{p1}{%
+\section*{Descripción de la causa}\label{p1}}
+\addcontentsline{toc}{section}{Descripción de la causa}
+
+\textbf{Problemática.} En México nadie puede decir cuántas baterías de VE e híbridos salen de los vehículos, en qué estado de salud y adónde van.
+
+\begin{itemize}
+\tightlist
+\item
+  No hay registro público del estado de salud (SoH) ni del destino de estas baterías: los planes de manejo de residuos de manejo especial solo se presentan a los estados "para efectos de su conocimiento" (LGPGIR art. 33).
+\item
+  Sin ese dato, unas baterías se retiran antes de tiempo y otras terminan en acopio sin destino o en canales informales.
+\item
+  Una batería no reutilizada ni reciclada obliga a extraer más litio, níquel y cobalto; mal manejada puede incendiarse.
+\end{itemize}
+
+\textbf{Pregunta guía.} ¿Cuántas baterías llegarán al final de su vida en cada estado entre 2026 y 2035, en qué condición, y existe capacidad autorizada para reutilizarlas o reciclarlas?
+
+\textbf{Hipótesis y resultado}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4850}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4850}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hipótesis
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1. Las bajas se concentran en pocas entidades & \textbf{Confirmada.} En 2035, CDMX 3,131 t, Estado de México 1,114 t, Jalisco 1,102 t y Nuevo León 1,031 t: 56 \% del total \\
+2. En estados calurosos la batería dura menos & \textbf{Confirmada en el modelo.} BEV: 9.7 años en estados ≥ 24 °C frente a 15.8 años en el resto (Arrhenius) \\
+3. La capacidad de reciclaje autorizada es menor que las bajas & \textbf{Confirmada y más grave de lo previsto.} 0 t/año autorizadas para litio en las 32 entidades (SEMARNAT) \\
+\end{longtable}
+
+\hypertarget{p2}{%
+\section*{Análisis de causa raíz}\label{p2}}
+\addcontentsline{toc}{section}{Análisis de causa raíz}
+
+\textbf{Causa raíz:} falta de trazabilidad de la batería desde la venta hasta el desecho. (Diagrama de Ishikawa con seis categorías: regulación, infraestructura, datos, economía, tecnología y sociedad.)
+
+\textbf{5 porqués (con su fuente)}
+
+\begin{enumerate}
+\tightlist
+\item
+  ¿Por qué hay baterías sin destino claro? Porque no se sabe cuántas se retiran ni dónde.
+\item
+  ¿Por qué no se sabe? Porque no hay registro por batería ni por estado: los planes de manejo de residuos de manejo especial no se registran ante SEMARNAT (LGPGIR art. 33).
+\item
+  ¿Por qué no hay registro? Porque el litio está en una zona gris: es residuo de manejo especial (LGPGIR art. 19 IX; NOM-161, modificada en 2014) salvo que muestre características CRETIB (NOM-052), y no aparece en la lista de peligrosos con plan de manejo (LGPGIR art. 31, que sí nombra los acumuladores de plomo).
+\item
+  ¿Por qué no se ha corregido? Porque la infraestructura y las reglas se hicieron para plomo-ácido: hay 2.02 millones t/año de reciclaje autorizado para plomo y 0 para litio. La Ley General de Economía Circular (2026) creó la responsabilidad extendida del productor, pero sin acuerdo de implementación para baterías.
+\item
+  ¿Por qué sigue así? Porque sin datos no se ve el tamaño del problema ni hay presión para cambiar la norma.
+\end{enumerate}
+
+\cajasintitulo
+
+\textbf{Aporte del proyecto:} estimar ese tamaño con datos abiertos. Es la primera cuantificación abierta por estado.
+
+\end{tcolorbox}
+
+\hypertarget{p3}{%
+\section*{Mapeo de la problemática}\label{p3}}
+\addcontentsline{toc}{section}{Mapeo de la problemática}
+
+El punto crítico está después del acopio: nadie mide la salud, así que no se sabe si la batería va a segunda vida, a reciclaje (fuera del país) o a un canal informal.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1164}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3039}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3880}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1617}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Etapa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Quién participa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dato disponible
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mina y fabricación & Proveedores extranjeros, armadoras & USGS (global) y GREET; 47 \% de las emisiones del BEV ocurren al fabricarlo, casi siempre fuera de México & Parcial \\
+Venta & Armadoras y agencias & INEGI RAIAVL por entidad y tipo & Cubierto \\
+Uso & Particulares, flotillas, transporte & Temperatura por estado (NASA POWER); edad promedio del parque 16.2 años (IDF) & Parcial \\
+Retiro y acopio & Refaccionarias, agencias, centros de acopio & SEMARNAT: 56 autorizaciones de acopio aceptan litio en 15 estados & Cubierto \\
+Destino final & Recicladoras autorizadas, exportación, informal & SEMARNAT: 0 autorizaciones de reciclaje de litio; el reciclaje se hace en EE. UU. o Costa Rica; el canal informal no tiene datos & Cubierto (salvo informal) \\
+\end{longtable}
+
+\hypertarget{p4}{%
+\section*{Línea temática: reto ambiental y aporte de ciencia de datos}\label{p4}}
+\addcontentsline{toc}{section}{Línea temática: reto ambiental y aporte de ciencia de datos}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3233}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3233}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3233}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Reto ambiental
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Aporte de ciencia de datos
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Se desconoce la salud y el destino de las baterías; el país no puede reciclarlas & Proyectar bajas por estado, estimar SoH, clasificar destino (reúso, segunda vida, reciclaje) y medir la brecha contra la capacidad autorizada & Bajas 2026--2035 por estado; KPI de segunda vida; reciclaje retrasado; brecha SEMARNAT; figura 9 \\
+\end{longtable}
+
+\textbf{Destino de las 11,356 t retiradas en 2035}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3585}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1898}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4217}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Destino
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Toneladas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Criterio
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Salen con SoH \textgreater{} 80 \% porque el auto terminó su vida & 5,305 t & Modelo de flota (fase 3) \\
+Segunda vida (SoH 80--70 \%) & 4,711 t & Celdas de laboratorio aptas con margen ≥ 20 \% \\
+Reciclaje directo & 1,340 t & Híbridos (HEV): paquetes pequeños, diseñados para durar la vida del auto \\
+\textbf{Aptas para reúso o segunda vida} & \textbf{88 \%} (100 \% sin contar HEV) & Con margen mínimo de 30 \% baja a 81 \% \\
+\end{longtable}
+
+\textbf{Reciclaje retrasado.} La segunda vida no elimina el reciclaje, lo pospone 3--7 años. Si todas las aptas entraran a segunda vida, el reciclaje necesario en 2035 bajaría de 11,356 t a 3,232 t (a 7,294 t con 50 \% de adopción). En 2026--2035, la demanda acumulada de reciclaje bajaría de 39,223 t a 10,685 t; lo demás llega después de 2035.
+
+\hypertarget{p7}{%
+\section*{Supuestos validados con fuentes}\label{p7}}
+\addcontentsline{toc}{section}{Supuestos validados con fuentes}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1898}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1265}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4217}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2320}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Supuesto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Valor en el modelo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fuente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Veredicto
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Vida del auto & Mediana \textasciitilde14 años & Edad promedio del parque: 16.2 años (IDF, 2025) & Conservador \\
+Retiro de la batería & 80 \% de SoH & Garantías al 70 \% (8 años / 160,000 km); literatura: retiro con 70--80 \% & Extremo alto; sensibilidad a 70 \% \\
+Duración de la segunda vida & 3--7 años & 5--10 años adicionales; Nissan Leaf retiradas con 60--67 \%: 12--20 años & Conservador \\
+HEV directo a reciclaje & Sí & Diseñadas para la vida del auto (Toyota: 10 años / 240,000 km); recolección por concesionarios y reacondicionamiento & Se sostiene \\
+\end{longtable}
+
+\hypertarget{p8}{%
+\section*{\texorpdfstring{Marco legal (resumen; detalle en \texttt{docs/marco\_regulatorio.md})}{Marco legal (resumen; detalle en docs/marco\_regulatorio.md)}}\label{p8}}
+\addcontentsline{toc}{section}{Marco legal (resumen; detalle en \texttt{docs/marco\_regulatorio.md})}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{México:} marco general sí (LGPGIR última reforma DOF 19-01-2026; NOM-161 y su modificación de 2014; NOM-052), pero ninguna norma específica para baterías de tracción. La Ley General de Economía Circular (DOF 19-01-2026) crea la responsabilidad extendida del productor, aplicable solo mediante acuerdos sectoriales que aún no existen para baterías.
+\item
+  \textbf{Unión Europea (Reglamento 2023/1542):} pasaporte de batería con SoH desde el 18 feb 2027 (art. 77, Anexo XIII); responsabilidad ampliada del productor (art. 56); recuperación de litio de 50 \% en 2027 y 80 \% en 2031 (Anexo XII C); contenido reciclado mínimo de 6 \% de litio en 2031 (art. 8.2).
+\item
+  \textbf{Iniciativas en el Congreso (2025):} tres propuestas para incluir el ion-litio; ninguna aparece en la ley vigente.
+\end{itemize}
+
+\hypertarget{p9}{%
+\section*{Plan de trabajo (DMAIC)}\label{p9}}
+\addcontentsline{toc}{section}{Plan de trabajo (DMAIC)}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0672}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4477}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0448}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4104}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Etapa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué se hace
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Definir & Problemática, alcance, periodo & --- & Hecho \\
+Medir & Recolección y limpieza, 10 fuentes & 1--2 & Hecho \\
+Analizar & Causa raíz y modelos & 3--6 & Hecho \\
+Mejorar & Segunda vida, reciclaje retrasado, brecha, marco legal, propuesta & 7 & Hecho \\
+Controlar & Repositorio, informe técnico, API, tablero & 8 & Se actualiza con \texttt{generar\_extenso} y \texttt{generar\_api\_estatica} \\
+\end{longtable}
+
+\hypertarget{p10}{%
+\section*{Propuesta de gestión}\label{p10}}
+\addcontentsline{toc}{section}{Propuesta de gestión}
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Acuerdo de implementación de REP para baterías de tracción} bajo la Ley General de Economía Circular, con financiamiento de la recolección por armadoras e importadores.
+\item
+  \textbf{Pasaporte de batería mexicano} vinculado al NIV: química, kWh, SoH al retiro y destino (modelo: Anexo XIII de la UE).
+\item
+  \textbf{Incluir el ion-litio en el art. 31 de la LGPGIR} o en una NOM específica, para cerrar la zona gris.
+\item
+  \textbf{Capacidad de reciclaje de litio} priorizada en CDMX, Estado de México, Jalisco y Nuevo León (56 \% de las toneladas de 2035).
+\item
+  \textbf{Segunda vida regulada} para baterías entre 80 \% y 70 \% de SoH: pospone 3--7 años la demanda de reciclaje y da tiempo para construir plantas.
+\item
+  \textbf{Plan para estados calurosos} (Sinaloa, Yucatán, etc.), donde las baterías se retiran antes.
+\end{enumerate}
+
+\part*{Parte II · Extenso: procedimiento matemático y estadístico}\addcontentsline{toc}{part}{Parte II · Extenso: procedimiento matemático y estadístico}
+
+\hypertarget{c1}{%
+\chapter{Cómo leer este documento}\label{c1}}
+
+Este documento explica con todo el detalle matemático y estadístico qué se hizo en el proyecto y por qué cada decisión es razonable. Está escrito para que cualquier integrante del equipo pueda entender el procedimiento sin haber escrito el código y pueda defenderlo ante preguntas del jurado. Cada fórmula se deduce, se justifica y se interpreta.
+
+\hypertarget{el-proyecto-en-una-puxe1gina}{%
+\section{El proyecto en una página}\label{el-proyecto-en-una-puxe1gina}}
+
+La pregunta del proyecto es adónde van las baterías de VE e híbridos en México. Para responderla, el trabajo tiene cinco bloques que se apoyan uno en otro:
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Cuánto dura una batería} (capítulos 3 a 5). Con celdas de laboratorio (CALCE, NASA, Oxford) se estima el fin de vida con una distribución de Weibull que respeta las pruebas inconclusas (censura). Luego se traslada a la flota mexicana con la temperatura de cada estado (Arrhenius), el uso y el envejecimiento calendario.
+\item
+  \textbf{Cuántas baterías habrá} (capítulos 6 a 8). Las ventas de INEGI se proyectan a 2040 con una curva S de participación de mercado, se comparan seis modelos de series de tiempo con validación de origen móvil y la convolución de cohortes convierte ventas en baterías retiradas por estado.
+\item
+  \textbf{Predicción del estado de salud} (capítulo 9). Una red neuronal programada desde cero predice el SoH futuro y se prueba fuera de su temperatura de entrenamiento.
+\item
+  \textbf{Cuánto contamina y quién paga} (capítulos 10 y 11). Un modelo de ciclo de vida con Monte Carlo y análisis de Sobol compara el eléctrico con el de gasolina; los escenarios de red, el NDVI en minas y la geografía de los retiros responden quién paga.
+\item
+  \textbf{Adónde van y quién las recibe} (capítulo 12). Las bajas se clasifican en reúso, segunda vida y reciclaje, se calcula cuándo llegan al reciclaje y se comparan, estado por estado, con la capacidad que SEMARNAT tiene autorizada.
+\end{enumerate}
+
+\cajaclave{Los cinco resultados que hay que recordar}
+
+\begin{enumerate}
+\tightlist
+\item
+  Con la red actual (393--442 g CO₂e/kWh), el eléctrico emite \textbf{147 g CO₂e/km} contra \textbf{276} de gasolina: \textbf{45\% menos} (IC 90\%: 23--60\%), y recupera el carbono de su batería en \textbf{\textasciitilde26,800 km}.
+\item
+  Las baterías que salen de vehículos crecen de \textbf{\textasciitilde200 t en 2025} a \textbf{\textasciitilde2,100 t en 2030} y \textbf{\textasciitilde38.7 mil t en 2040} (base). La cifra de 2030 casi no depende del escenario porque proviene de autos ya vendidos.
+\item
+  En celdas de laboratorio la forma de Weibull es muy alta (β = 13.0 en CALCE); en la flota, al mezclar usos y climas, baja a β ≈ 3.3--4.5. La vida mediana de la batería BEV va de \textasciitilde9 años en el sureste a \textasciitilde20 en el altiplano.
+\item
+  A 12 meses, SARIMA gana en BEV (MASE 0.37) y HEV (0.29), LightGBM gana por poco en PHEV (0.89 frente a 0.90) y la LSTM queda última en BEV y HEV: con \textasciitilde130 meses, el modelo complejo no supera al simple.
+\item
+  Sobol: el resultado depende sobre todo del rendimiento del auto de gasolina comparado (S\textsubscript{T} = 0.53) y de la vida del vehículo (0.23). La red pesa entre escenarios, no dentro de su variación actual.
+\end{enumerate}
+
+\end{tcolorbox}
+
+\hypertarget{convenciones}{%
+\section{Convenciones}\label{convenciones}}
+
+\begin{itemize}
+\tightlist
+\item
+  Todas las cifras salen de los archivos de \texttt{resultados/}. Las tablas de este documento las genera \texttt{modelos/generar\_extenso.py} a partir de esos archivos; no se teclearon a mano.
+\item
+  Semilla aleatoria fija (42) en todo el proyecto; rutas relativas; los supuestos y sus fuentes viven en \texttt{modelos/config\_fase3.yaml}.
+\item
+  «Intervalo» sin más significa intervalo de 90\% (percentiles 5 y 95). «Mediana» se escribe P50.
+\item
+  Los cuadros de color tienen significado fijo:
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1893}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.7098}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0710}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Símbolo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Significado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cap.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\mathrm{SoH}_n,\ Q_n\) & estado de salud y capacidad (Ah) en la medición \(n\) & 3 \\
+\(t_i,\ \delta_i\) & tiempo observado de la celda \(i\) e indicador de evento (1 = llegó a 80\%, 0 = censurada) & 3--4 \\
+\(\beta,\ \eta\) & forma y escala de la distribución de Weibull & 4--5, 8 \\
+\(F,\ S,\ f,\ h\) & distribución acumulada, supervivencia, densidad y tasa de falla & 4 \\
+\(\ell,\ \Lambda\) & log-verosimilitud y estadístico de razón de verosimilitudes & 4 \\
+\(E_a,\ R,\ T\) & energía de activación, constante de los gases, temperatura absoluta (K) & 5 \\
+\(\mathrm{AF},\ \mathrm{EFC},\ \phi\) & factor de aceleración térmica, ciclos equivalentes por año, factor laboratorio→vehículo & 5 \\
+\(s(t),\ s_{\max},\ k,\ t_0\) & participación de mercado, techo, tasa de crecimiento, año del punto medio & 6 \\
+\(y_t=\ln(1+V_t)\) & ventas mensuales en escala logarítmica & 7 \\
+\(V(c),\ p(a),\ R(y)\) & ventas de la cohorte \(c\), fracción que sale a la edad \(a\), retiros del año \(y\) & 8 \\
+\(W_\ell,\ \mathbf b_\ell,\ \alpha,\ \lambda\) & pesos y sesgos de la capa \(\ell\), tasa de aprendizaje, regularización & 9 \\
+\(I_{\text{red}},\ E_b,\ D^*\) & intensidad de la red (g/kWh), fabricación de batería (kg/kWh), km de equilibrio & 10 \\
+\(S_i,\ S_{T_i}\) & índices de Sobol de primer orden y total & 10 \\
+\(\tau,\ S\) & tau de Kendall y estadístico de Mann--Kendall & 11 \\
+\end{longtable}
+
+\textbf{Tabla 1.1.} Símbolos principales. Dos letras se parecen y no deben confundirse: β (forma de Weibull) y β₁, β₂ (constantes de Adam); η (escala de Weibull) y α (tasa de aprendizaje).
+
+\hypertarget{ruta-de-lectura}{%
+\section{Ruta de lectura}\label{ruta-de-lectura}}
+
+\textbf{Para exponer en cinco minutos:} el tablero (Parte I), la sección 4.6 y los capítulos 10 y 11. \textbf{Para defender el método:} capítulos 4, 6, 7 y 13, que dice con franqueza dónde puede fallar. \textbf{Para la gestión del fin de vida (Línea 2):} capítulo 12. \textbf{Para reproducir o modificar:} capítulo 14.
+
+\hypertarget{c2}{%
+\chapter{Datos y preparación}\label{c2}}
+
+\hypertarget{fuentes}{%
+\section{Fuentes}\label{fuentes}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2583}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3444}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0517}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3157}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Fuente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Registros
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Uso en el proyecto
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+INEGI, RAIAVL & Ventas mensuales de vehículos ligeros por entidad y tipo (BEV, PHEV, HEV), 2016--2026 & 12,870 & Curva S, series de tiempo, cohortes, reparto por estado \\
+CENACE & Generación mensual del Sistema Eléctrico Nacional por tecnología & 1,386 & Intensidad de carbono de la red (g CO₂e/kWh) \\
+NASA PCoE & Ciclado de 34 celdas 18650 (2 Ah) a 4, 24 y 43 °C & 2,769 & Weibull, red neuronal, transferencia térmica \\
+CALCE (U. de Maryland) & Ciclado de 6 celdas CS2 (1.1 Ah, LiCoO₂) a 1C y 25 °C & 5,663 & Weibull de referencia para la flota \\
+Oxford Battery Degradation & 8 celdas Kokam (0.74 Ah) con perfil de manejo urbano Artemis & 519 & Weibull, red neuronal \\
+NASA POWER & Temperatura mensual en las 32 capitales, 2016--2025 & 4,320 & Arrhenius por estado \\
+USGS, Mineral Commodity Summaries 2026 & Producción, reservas e importaciones de minerales de baterías & 594 & Quién paga: minerales \\
+Landsat 8/9, Colección 2, nivel 2 & NDVI anual en tres zonas mineras, 2014--2025 & 36 & Tendencia de vegetación \\
+GREET (Argonne) y literatura & kg CO₂e por kWh de batería fabricada (LFP, NMC111, NMC811) & 4 & Fabricación de la batería \\
+SEMARNAT, directorios de empresas autorizadas & Autorizaciones de reciclaje, acopio, tratamiento y movimientos transfronterizos de residuos peligrosos (Rubros 1--14) & 937 & Brecha de reciclaje por estado (cap. 12) \\
+\end{longtable}
+
+\textbf{Tabla 2.1.} Fuentes públicas usadas, su papel y los registros que quedaron tras la limpieza (\texttt{datos/procesado/}).
+
+\hypertarget{trazabilidad-y-calidad}{%
+\section{Trazabilidad y calidad}\label{trazabilidad-y-calidad}}
+
+Cada archivo crudo se registra en \texttt{datos/manifiesto\_descargas.csv} con fuente, URL, fecha y huella \textbf{SHA-256}. Una huella criptográfica \(h = \mathrm{SHA256}(\text{bytes})\) cambia por completo ante la alteración de un solo bit, de modo que cualquiera puede verificar que trabajó con los mismos datos. La limpieza (ETL) produce tablas \emph{tidy} (una fila por observación) y una tabla de faltantes con el porcentaje y el motivo por columna. Ningún dato faltante se imputó: lo que falta se reporta.
+
+\cajaalerta{Correcciones de datos que cambian resultados}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{CALCE.} En los archivos Arbin, \texttt{Discharge\_Capacity(Ah)} es \emph{acumulada} a lo largo del archivo (llegaba a 56 Ah en celdas de 1.1 Ah). La capacidad del ciclo \(c\) es \(Q_c = \max_{t\in c} q(t) - \min_{t\in c} q(t)\), que también es válida si el contador reinicia en cada ciclo (entonces el mínimo es 0). Sin esta corrección la Weibull de CALCE no tendría sentido.
+\item
+  \textbf{Oxford.} El archivo \texttt{.mat} llegó truncado (47.9 MB). Se detectó leyendo sus bloques comprimidos zlib: el segundo necesitaba 76.9 MB. Tras volver a descargarlo, sus 8 bloques se descomprimen completos y el tamaño cuadra exacto (266,164,290 bytes).
+\item
+  \textbf{NASA PCoE.} 25 ciclos de descarga sin capacidad se omiten y se registran (no se imputan). De 34 celdas se usan 12 (sección 3.4).
+\item
+  \textbf{Landsat.} Una escena del servidor (LC09, 1-ago-2022) estaba dañada; se trata como sin dato y la mediana anual usa las demás escenas.
+\end{itemize}
+
+\end{tcolorbox}
+
+\cajaclave{Idea clave del capítulo}
+
+Nueve fuentes públicas, cada archivo con su huella SHA-256, limpieza sin imputación y dos errores de datos detectados y corregidos antes de modelar. Un resultado ético empieza por datos con origen documentado.
+
+\end{tcolorbox}
+
+\hypertarget{c3}{%
+\chapter{Fin de vida de una celda}\label{c3}}
+
+\hypertarget{estado-de-salud}{%
+\section{Estado de salud}\label{estado-de-salud}}
+
+\cajadefin{Definición: estado de salud (SoH) y fin de vida (EoL)}
+
+Para una celda con capacidad \(Q_n\) en la medición \(n\), el estado de salud es la capacidad relativa a su capacidad inicial:
+\[\mathrm{SoH}_n = \frac{Q_n}{Q_{\text{ref}}},\qquad Q_{\text{ref}} = \operatorname{mediana}\{Q_1,\dots,Q_5\}. \tag{3.1}\]
+El \textbf{fin de vida automotriz} es el primer momento en que \(\mathrm{SoH}\) cae por debajo de 0.80, el umbral que usan las garantías: por debajo, la batería pierde autonomía y potencia de aceleración. El intervalo \(0.80 \to 0.70\) se reserva para la \textbf{segunda vida} estacionaria; 0.60 queda como sensibilidad.
+
+\end{tcolorbox}
+
+\textbf{¿Por qué la mediana de los primeros cinco ciclos y no el primero?} En NASA el primer valor suele ser anómalo (una celda reportó 0.07 Ah con 2 Ah nominales). La mediana es un estimador de posición con punto de quiebre de 50\%: hasta dos de los cinco valores pueden ser arbitrariamente malos sin moverla demasiado.
+
+\hypertarget{suavizado-y-cruce-sostenido}{%
+\section{Suavizado y cruce sostenido}\label{suavizado-y-cruce-sostenido}}
+
+Las mediciones tienen picos (recuperación de capacidad tras un reposo, errores del equipo). Se aplica una mediana móvil centrada de ventana 5, \(\tilde S_n = \operatorname{mediana}\{\mathrm{SoH}_{n-2},\dots,\mathrm{SoH}_{n+2}\}\), que elimina picos aislados sin desplazar tendencias, a diferencia de la media móvil. El fin de vida es el primer índice \(n^*\) tal que
+\[\tilde S_{n^*},\ \tilde S_{n^*+1},\ \tilde S_{n^*+2} < 0.80 \tag{3.2}\]
+(cruce \emph{sostenido} durante tres puntos). El tiempo se interpola linealmente entre el último punto arriba y el primero abajo:
+\[t^* = t_{n^*-1} + \frac{0.80 - \tilde S_{n^*-1}}{\tilde S_{n^*}-\tilde S_{n^*-1}}\,(t_{n^*}-t_{n^*-1}). \tag{3.3}\]
+
+\hypertarget{censura-por-la-derecha}{%
+\section{Censura por la derecha}\label{censura-por-la-derecha}}
+
+\cajadefin{Definición: observación censurada}
+
+Si una prueba de laboratorio termina antes de que la celda llegue a 80\%, solo sabemos que su vida es \emph{mayor} que el último ciclo medido \(c_i\). Se registra \(t_i=c_i\) con indicador \(\delta_i = 0\). Si sí llegó, \(t_i = t^*\) y \(\delta_i = 1\). Tratar las censuradas como fallas subestima la vida; descartarlas sesga hacia las celdas que fallan antes.
+
+\end{tcolorbox}
+
+\hypertarget{selecciuxf3n-de-celdas}{%
+\section{Selección de celdas}\label{selecciuxf3n-de-celdas}}
+
+Se excluye una celda si (a) su referencia es menor que 85\% de la capacidad nominal (dato inicial anómalo), (b) su SoH suavizado supera 1.05 (referencia mal medida) o (c) está documentada con un problema en la configuración. Cada exclusión queda escrita en \texttt{resultados/fase3/eol\_celdas.csv}. Las 22 exclusiones son de NASA y todas tienen un motivo documentado: pruebas a 4 °C con lecturas en cero, sin capacidad o con referencia anómala (12), capacidad inicial anómala (5, una de 0.07 Ah con 2 Ah nominales), lecturas en cero (3), un protocolo distinto al experimento base y una celda con solo 4 ciclos.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0816}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0544}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0544}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0635}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0907}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0816}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.5439}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Conjunto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Celdas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Usadas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Con EoL
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Censuradas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Excluidas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unidad de tiempo
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CALCE & 6 & 6 & 6 & 0 & 0 & ciclos completos de descarga a 1C (25 °C) \\
+NASA PCoE & 34 & 12 & 4 & 8 & 22 & ciclos de descarga a 2 A \\
+Oxford & 8 & 8 & 4 & 4 & 0 & ciclos de manejo Artemis urbano (parciales), caracterización cada 100 \\
+\end{longtable}
+
+\textbf{Tabla 3.1.} Celdas por conjunto: usadas, con fin de vida observado, censuradas y excluidas.
+
+\cajaejemplo{Ejemplo con datos reales}
+
+Las seis celdas de CALCE llegan a 80\% entre los ciclos 487 y 603. En Oxford, 4 de 8 celdas llegan (5,615 a 7,243 ciclos de manejo) y 4 terminan la prueba arriba de 80\%: son censuradas en 5,000--8,100 ciclos.
+
+\end{tcolorbox}
+
+\hypertarget{c4}{%
+\chapter{Distribución de Weibull con censura}\label{c4}}
+
+Este capítulo es el corazón del bloque de vida útil. Se elige el modelo, se deduce el estimador de máxima verosimilitud con censura, se mide su incertidumbre y se prueba si los tres conjuntos comparten la forma de degradación.
+
+\hypertarget{c4-1}{%
+\section{El modelo}\label{c4-1}}
+
+\cajadefin{Definición: distribución de Weibull de dos parámetros}
+
+Con forma \(\beta>0\) y escala \(\eta>0\), para \(t\ge 0\):
+\[F(t)=1-e^{-(t/\eta)^\beta},\qquad S(t)=e^{-(t/\eta)^\beta},\qquad f(t)=\frac{\beta}{\eta}\Big(\frac{t}{\eta}\Big)^{\beta-1}e^{-(t/\eta)^\beta},\tag{4.1}\]
+\[h(t)=\frac{f(t)}{S(t)}=\frac{\beta}{\eta}\Big(\frac{t}{\eta}\Big)^{\beta-1}. \tag{4.2}\]
+\(F\) es la probabilidad de haber llegado al fin de vida en \(t\), \(S\) la de seguir viva y \(h\) la tasa instantánea de falla.
+
+\end{tcolorbox}
+
+\textbf{Por qué Weibull.} La tasa de falla \(h(t)\propto t^{\beta-1}\) es creciente si \(\beta>1\): la batería se desgasta y falla cada vez más rápido, que es lo que se observa. La exponencial (\(\beta=1\), tasa constante, sin memoria) queda descartada porque los intervalos de \(\beta\) de los tres conjuntos excluyen al 1. Además, Weibull es la distribución límite del mínimo de muchas variables independientes (teorema de Fisher--Tippett--Gnedenko, rama de Weibull): una celda falla por su eslabón más débil. Momentos útiles:
+\[\mathbb E[T]=\eta\,\Gamma\!\left(1+\tfrac1\beta\right),\qquad t_p=\eta\,[-\ln(1-p)]^{1/\beta},\qquad \mathrm{CV}=\sqrt{\frac{\Gamma(1+2/\beta)}{\Gamma(1+1/\beta)^2}-1}. \tag{4.3}\]
+\(t_{0.10}\) es la vida B10 (falla el 10\%). Con \(\beta=13\), \(\mathrm{CV}\approx 0.094\): las celdas de CALCE fallan casi juntas.
+
+\hypertarget{c4-2}{%
+\section{Verosimilitud con censura y estimador}\label{c4-2}}
+
+Supuesto: la censura es \textbf{no informativa} (el fin de la prueba no depende de lo cerca que esté la celda de fallar). Cada celda aporta su densidad si falló y su supervivencia si fue censurada:
+\[L(\beta,\eta)=\prod_{i=1}^{n} f(t_i)^{\delta_i}\,S(t_i)^{1-\delta_i}. \tag{4.4}\]
+Con \(d=\sum_i\delta_i\) fallas, tomando logaritmos:
+\[\ell(\beta,\eta)=d\ln\beta-d\beta\ln\eta+(\beta-1)\sum_{i}\delta_i\ln t_i-\sum_{i=1}^{n}\Big(\frac{t_i}{\eta}\Big)^{\beta}. \tag{4.5}\]
+Las ecuaciones de verosimilitud \(\partial\ell/\partial\eta=0\) y \(\partial\ell/\partial\beta=0\) dan
+\[\hat\eta^{\,\beta}=\frac{1}{d}\sum_{i=1}^n t_i^{\beta}, \tag{4.6}\]
+\[\frac{1}{\beta}+\frac1d\sum_i\delta_i\ln t_i-\frac{\sum_i t_i^{\beta}\ln t_i}{\sum_i t_i^{\beta}}=0. \tag{4.7}\]
+La ecuación (4.7) no tiene solución cerrada, pero su lado izquierdo es monótono en \(\beta\), así que la raíz es única. En el código se maximiza \(\ell\) en la parametrización \(\theta=(\ln\beta,\ln\eta)\), que vuelve el problema irrestricto, con Nelder--Mead seguido de BFGS. Ambos caminos dan el mismo estimador.
+
+\cajaalerta{Por qué la censura importa}
+
+Si una censurada se tratara como falla, en (4.4) su \(S(t_i)\) se reemplazaría por \(f(t_i)\): estaríamos afirmando que falló justo en \(t_i\), cuando en realidad vivió más. Eso empuja \(\hat\eta\) hacia abajo. La prueba \texttt{test\_ignorar\_censura\_subestima\_la\_vida} lo verifica con datos simulados.
+
+\end{tcolorbox}
+
+\hypertarget{c4-4}{%
+\section{Incertidumbre: bootstrap por celda}\label{c4-4}}
+
+Con 6 a 12 celdas por conjunto, las aproximaciones asintóticas (matriz de información de Fisher) son poco confiables. Se usa \textbf{bootstrap no paramétrico por unidad}: se remuestrean celdas completas con reemplazo (\(B=2{,}000\)), se reajusta y se toman los percentiles 5 y 95. Remuestrear celdas, y no mediciones, respeta que las mediciones de una celda no son independientes.
+
+\cajaalerta{Réplicas no identificables}
+
+Si una réplica contiene una sola falla distinta, \(\ell\) crece sin límite cuando \(\beta\to\infty\) (una distribución degenerada en ese punto la explica perfectamente). Esas réplicas se descartan y se cuentan: 0 en CALCE, 202 en NASA y 178 en Oxford de 2,000. Antes de esta regla, el límite superior de \(\beta\) en NASA salía de \(10^{15}\).
+
+\end{tcolorbox}
+
+\hypertarget{resultados}{%
+\section{Resultados}\label{resultados}}
+
+\begin{longtable}[]{@{}llllllllll@{}}
+\toprule\noalign{}
+Conjunto & n (fallas/cens.) & β & β IC 90\% & η & η IC 90\% & B10 & Mediana & CV & Réplicas desc. \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CALCE & 6 (6/0) & \textbf{13.04} & 10.98--25.18 & \textbf{556} & 522--583 & 468 & 541 & 0.094 & 0 \\
+NASA PCoE & 12 (4/8) & \textbf{4.51} & 3.68--14.85 & \textbf{103} & 75--120 & 62 & 95 & 0.252 & 202 \\
+Oxford & 8 (4/4) & \textbf{8.32} & 5.61--28.44 & \textbf{7,463} & 6,629--8,371 & 5,695 & 7,142 & 0.143 & 178 \\
+\end{longtable}
+
+\textbf{Tabla 4.1.} Weibull de laboratorio con censura (EoL = 80\% SoH). Intervalos bootstrap de 90\%. Cada conjunto en su propia unidad de tiempo.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/5_weibull_supervivencia.png}
+\caption{\textbf{Figura 4.1.} Supervivencia empírica de Kaplan--Meier
+\(\hat S(t)=\prod_{t_j\le t}(1-d_j/n_j)\) (escalones) frente a la Weibull ajustada (curva). Las
+marcas naranjas son celdas censuradas. El ajuste reproduce bien las tres
+muestras.}
+\end{figure}
+
+\hypertarget{c4-5}{%
+\section{¿Comparten la misma forma? β compartida y prueba de razón de verosimilitudes}\label{c4-5}}
+
+Cada conjunto mide el tiempo en unidades distintas (ciclos completos, ciclos de manejo parciales), por lo que las escalas \(\eta\) no se pueden comparar. La forma sí: si \(T'=cT\), entonces \(T'\) es Weibull con la misma \(\beta\) y escala \(c\eta\). Se ajusta un modelo con \(\beta\) común y \(\eta_g\) por conjunto (4 parámetros) y se compara con el libre (6 parámetros):
+\[\Lambda=2\,\big[\ell_{\text{libre}}-\ell_{\text{común}}\big]\ \xrightarrow{\ d\ }\ \chi^2_{k-1}\quad\text{bajo }H_0:\beta_1=\beta_2=\beta_3 \tag{4.8}\]
+(teorema de Wilks).
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Concepto & Valor \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+β libre: CALCE / NASA / Oxford & 13.04 / 4.51 / 8.32 \\
+β común (modelo restringido) & 7.43 \\
+η con β común: CALCE / NASA / Oxford & 546.9 / 107.6 / 7,469.7 \\
+Estadístico Λ & 4.70 \\
+Grados de libertad & 2 \\
+Valor p (χ²) & 0.0955 \\
+\end{longtable}
+
+\textbf{Tabla 4.2.} Prueba de forma común. No se rechaza \(H_0\) al 5\%, pero la evidencia es débil y la aproximación \(\chi^2\) es gruesa con 26 celdas.
+
+\hypertarget{interpretaciuxf3n}{%
+\section{Interpretación}\label{interpretaciuxf3n}}
+
+\cajaclave{Idea clave del capítulo}
+
+La Weibull con censura describe bien las tres muestras de laboratorio. Las formas muy altas (\(\beta\) = 4.5 a 13) significan que, en condiciones idénticas, las celdas fallan casi al mismo tiempo. Esa \(\beta\) es de \textbf{celdas}, no de una flota: en la calle cada auto tiene otro uso y otro clima, y eso dispersa los retiros (capítulo 5).
+
+\end{tcolorbox}
+
+\hypertarget{c5}{%
+\chapter{De la celda a la flota mexicana}\label{c5}}
+
+\hypertarget{c5-1}{%
+\section{Temperatura: ley de Arrhenius}\label{c5-1}}
+
+Las reacciones parásitas que degradan la celda (crecimiento de la interfase SEI, pérdida de litio activo) siguen la ley de Arrhenius, \(k(T)=A\,e^{-E_a/(RT)}\). Si la vida es inversamente proporcional a la tasa de degradación, el factor de aceleración respecto a la temperatura de referencia \(T_{\text{ref}}=298.15\) K (25 °C, la de CALCE) es
+\[\mathrm{AF}(T)=\frac{k(T)}{k(T_{\text{ref}})}=\exp\!\left[\frac{E_a}{R}\left(\frac{1}{T_{\text{ref}}}-\frac{1}{T}\right)\right],\qquad \text{vida}(T)=\frac{\text{vida}(T_{\text{ref}})}{\mathrm{AF}(T)}, \tag{5.1}\]
+con \(R=8.314\) J mol⁻¹ K⁻¹ y \(E_a\sim\mathrm{Triangular}(30,50,55)\) kJ/mol (Bloom et al., 2003; cota baja como sensibilidad).
+
+\hypertarget{por-quuxe9-se-promedia-af-y-no-la-temperatura-desigualdad-de-jensen}{%
+\section{Por qué se promedia AF y no la temperatura (desigualdad de Jensen)}\label{por-quuxe9-se-promedia-af-y-no-la-temperatura-desigualdad-de-jensen}}
+
+La degradación se acumula mes a mes, así que la tasa efectiva es el promedio de las tasas mensuales: \(\overline{\mathrm{AF}}=\tfrac1M\sum_m \mathrm{AF}(T_m)\), con \(T_m\) la temperatura mensual de NASA POWER (2016--2025) en la capital de cada estado. Sea \(g(T)=e^{a-c/T}\) con \(c=E_a/R\). Entonces
+\[g''(T)=g(T)\,\frac{c}{T^3}\Big(\frac{c}{T}-2\Big)>0\quad\text{si } c/T>2. \tag{5.2}\]
+Con \(E_a=50\) kJ/mol, \(c\approx 6{,}014\) K y \(c/T\approx 20\): \(g\) es convexa y, por Jensen, \(\mathbb E[\mathrm{AF}(T)]\ge \mathrm{AF}(\mathbb E[T])\). Promediar primero la temperatura \emph{subestimaría} el daño de los meses calurosos. La prueba \texttt{test\_jensen\_promedio\_de\_af\_mayor\_que\_af\_del\_promedio} lo verifica.
+
+\hypertarget{c5-3}{%
+\section{Ciclado + envejecimiento calendario}\label{c5-3}}
+
+Un auto no cicla como en el laboratorio. Los ciclos equivalentes completos por año son
+\[\mathrm{EFC}=\frac{\text{km/año}\times\text{consumo (kWh/km)}\times f_e}{C\ (\text{kWh})}, \tag{5.3}\]
+con \(f_e=1\) en BEV y \(f_e\in[0.3,0.7]\) en PHEV (fracción de km eléctricos). Los años hasta 80\% solo por ciclado y solo por calendario son
+\[T_{\text{cic}}=\frac{N\cdot\phi}{\mathrm{EFC}\cdot\overline{\mathrm{AF}}},\qquad T_{\text{cal}}=\frac{L_{\text{cal}}}{\overline{\mathrm{AF}}}, \tag{5.4}\]
+donde \(N\sim\) Weibull de CALCE (con \(\beta,\eta\) tomados de las réplicas bootstrap, para propagar su incertidumbre) y \(\phi\in[1,2]\) corrige que el auto descarga parcialmente y a menor corriente que la prueba al 100\% y 1C. Si ambos mecanismos pierden capacidad a tasa aproximadamente constante, \(r=0.2/T\) por año, las pérdidas se suman y el 20\% se alcanza en
+\[T_{\text{bat}}=\frac{0.2}{r_{\text{cic}}+r_{\text{cal}}}=\left(\frac{1}{T_{\text{cic}}}+\frac{1}{T_{\text{cal}}}\right)^{-1}, \tag{5.5}\]
+la media armónica (dividida entre dos). Por último, el auto puede desecharse antes que su batería (\textbf{riesgos competitivos}):
+\[T=\min(T_{\text{bat}},T_{\text{veh}}),\qquad T_{\text{veh}}\sim\mathrm{Weibull}(\beta=3,\eta=16). \tag{5.6}\]
+En HEV la batería opera en ventanas de carga estrechas y se retira con el auto: \(T=T_{\text{veh}}\).
+
+\hypertarget{simulaciuxf3n-y-weibull-de-flota}{%
+\section{Simulación y Weibull de flota}\label{simulaciuxf3n-y-weibull-de-flota}}
+
+Para cada estado y tipo se simulan \(20{,}000\) vehículos (método de Monte Carlo), cada uno con su propio \(N, \phi\), km/año, consumo, tamaño de paquete, \(E_a\), vida calendario y vida del auto. Con las \(T\) simuladas se ajusta por máxima verosimilitud una Weibull de flota en años por estado.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1232}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.0924}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.0770}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1463}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1078}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1617}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 16\tabcolsep) * \real{0.1540}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Estado
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+T media (°C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AF mediano
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EFC/año
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Batería sola (años)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+β flota
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+η flota (años)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Retiro mediano (años)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\% retiro por batería
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Campeche & 27.4 & 1.17 & 35.3 & 9.0 & 4.53 & 9.3 & 8.5 & 82 \\
+Quintana Roo & 27.3 & 1.16 & 35.1 & 9.1 & 4.49 & 9.4 & 8.6 & 82 \\
+Yucatán & 27.1 & 1.15 & 35.2 & 9.1 & 4.42 & 9.4 & 8.6 & 81 \\
+Sinaloa & 25.7 & 1.07 & 35.3 & 9.8 & 4.35 & 10.0 & 9.2 & 77 \\
+Jalisco & 20.6 & 0.77 & 35.3 & 13.6 & 3.90 & 12.7 & 11.6 & 54 \\
+Nuevo León & 18.1 & 0.67 & 35.2 & 15.5 & 3.72 & 13.7 & 12.5 & 42 \\
+Puebla & 17.2 & 0.62 & 34.9 & 16.8 & 3.56 & 14.2 & 12.9 & 34 \\
+Ciudad de México & 14.5 & 0.51 & 35.1 & 20.1 & 3.32 & 15.0 & 13.5 & 20 \\
+Tlaxcala & 14.2 & 0.50 & 35.1 & 20.5 & 3.30 & 15.0 & 13.6 & 19 \\
+\end{longtable}
+
+\textbf{Tabla 5.1.} Vida de la batería BEV en estados representativos. AF mediano y vida de la batería sola; «retiro» incluye la posibilidad de que el auto se deseche antes.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/3_vida_bateria_vs_clima.png}
+\caption{\textbf{Figura 5.1.} Vida mediana de la batería BEV por estado
+frente a la temperatura media anual de su capital.}
+\end{figure}
+
+\hypertarget{c5-5}{%
+\section{Por qué β baja de 13 a ≈ 4 (heterogeneidad)}\label{c5-5}}
+
+Para una Weibull, \(\ln T\) sigue una distribución de Gumbel con \(\mathrm{Var}(\ln T)=\pi^2/(6\beta^2)\), de modo que
+\[\beta=\frac{\pi}{\sqrt6\ \mathrm{sd}(\ln T)}. \tag{5.7}\]
+En la flota, \(\ln T\approx \ln N+\ln\phi-\ln\mathrm{EFC}-\ln\overline{\mathrm{AF}}\) suma la variabilidad de la celda con la del uso y el clima. Como las varianzas de términos independientes se suman, \(\mathrm{sd}(\ln T)\) crece de 0.098 (celda, \(\beta=13\)) a 0.28--0.39, y por (5.7) \(\beta\) baja a 3.3--4.5. Es la razón formal de no usar la \(\beta\) de laboratorio para la flota.
+
+\cajaclave{Idea clave del capítulo}
+
+El clima mexicano importa: con Arrhenius promediado mes a mes, la batería BEV dura \textasciitilde9 años en Campeche, Quintana Roo o Yucatán y \textasciitilde20 en la CDMX o Tlaxcala. La dispersión del uso y del clima explica que la \(\beta\) de flota sea mucho menor que la de laboratorio.
+
+\end{tcolorbox}
+
+\hypertarget{c6}{%
+\chapter{Ventas a 2040: curva S de participación de mercado}\label{c6}}
+
+\hypertarget{por-quuxe9-no-bass}{%
+\section{Por qué no Bass}\label{por-quuxe9-no-bass}}
+
+El modelo de Bass, \(\frac{f(t)}{1-F(t)}=p+q\,F(t)\), describe la \emph{primera compra} de un bien duradero por una población de \(m\) adoptantes potenciales. Los autos se reemplazan una y otra vez: lo que satura no es el número de compradores sino la \textbf{participación} del tipo de vehículo en un mercado que se renueva cada año. El equivalente de Bass para sustitución tecnológica es el modelo de Fisher--Pry.
+
+\hypertarget{el-modelo}{%
+\section{El modelo}\label{el-modelo}}
+
+Sea \(s(t)\) la fracción de las ventas totales de vehículos ligeros que corresponde a un tipo (BEV, PHEV o HEV). La sustitución sigue la ecuación logística
+\[\frac{ds}{dt}=k\,s\left(1-\frac{s}{s_{\max}}\right)\ \Longrightarrow\ s(t)=\frac{s_{\max}}{1+e^{-k(t-t_0)}}, \tag{6.1}\]
+con crecimiento \(k\), punto medio \(t_0\) y techo \(s_{\max}\). Aplicando la transformación logit,
+\[\operatorname{logit}\!\Big(\frac{s}{s_{\max}}\Big)=\ln\frac{s}{s_{\max}-s}=k\,t-k\,t_0, \tag{6.2}\]
+el ajuste se vuelve una regresión lineal. Las ventas del tipo son \(V(t)=s(t)\cdot M(t)\), con \(M\) el mercado total (INEGI: 1,524,583 vehículos en 2025; futuro \(\sim U(1.40,1.65)\) millones).
+
+\hypertarget{pesos-muxe9todo-delta}{%
+\section{Pesos: método delta}\label{pesos-muxe9todo-delta}}
+
+La participación observada \(\hat s=n/M\) tiene varianza binomial \(s(1-s)/M\). Por el método delta, \(\mathrm{Var}[\operatorname{logit}\hat s]\approx\frac{1}{M\,s(1-s)}\approx\frac1n\) cuando \(s\) es pequeña. Por eso la regresión (6.2) se pondera con \(w_t=n_t\), las unidades vendidas: los años con decenas de ventas (2016--2020) pesan poco y los recientes, mucho.
+
+\hypertarget{el-techo-no-es-identificable}{%
+\section{El techo no es identificable}\label{el-techo-no-es-identificable}}
+
+\cajaalerta{Límite fundamental de los datos de inicio de curva}
+
+Mientras \(t\ll t_0\), \(s(t)\approx s_{\max}\,e^{k(t-t_0)}\) y \(\ln s\approx(\ln s_{\max}-k t_0)+k t\): los datos solo identifican la combinación \(\ln s_{\max}-k t_0\), no \(s_{\max}\) y \(t_0\) por separado. Cualquier techo ajusta casi igual de bien. Por eso \(s_{\max}\) se fija por \textbf{escenario} (bajo, base, alto) y \((k,t_0)\) se estima con bootstrap de residuos (2,000 réplicas).
+
+\end{tcolorbox}
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Escenario & Tipo & Techo s\_max (\%) & k̂ (1/año) & k IC 90\% & t̂₀ (año) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+bajo & BEV & 15 & 0.416 & 0.291--0.552 & 2,029.9 \\
+bajo & PHEV & 5 & 0.487 & 0.421--0.553 & 2,027.0 \\
+bajo & HEV & 15 & 0.346 & 0.313--0.382 & 2,025.1 \\
+base & BEV & 30 & 0.404 & 0.267--0.535 & 2,031.9 \\
+base & PHEV & 10 & 0.437 & 0.385--0.490 & 2,029.4 \\
+base & HEV & 20 & 0.312 & 0.274--0.347 & 2,026.7 \\
+alto & BEV & 50 & 0.399 & 0.260--0.533 & 2,033.4 \\
+alto & PHEV & 15 & 0.424 & 0.375--0.473 & 2,030.6 \\
+alto & HEV & 25 & 0.295 & 0.257--0.330 & 2,027.9 \\
+\end{longtable}
+
+\textbf{Tabla 6.1.} Parámetros de la curva S por escenario. \(k\) con intervalo bootstrap de 90\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/6_curva_s_participacion.png}
+\caption{\textbf{Figura 6.1.} Participación observada (INEGI) y curva S
+del escenario base hasta 2040.}
+\end{figure}
+
+\hypertarget{prueba-hacia-atruxe1s}{%
+\section{Prueba hacia atrás}\label{prueba-hacia-atruxe1s}}
+
+Se ajusta con los datos hasta 2022 y se predice 2023--2025.
+
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+Tipo & Año & Real & Curva S & Error (\%) & Crecimiento ingenuo & Error (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & 2023 & 14,172 & 12,598 & −11 & 27,814 & 96 \\
+BEV & 2024 & 24,393 & 28,689 & 18 & 137,387 & 463 \\
+BEV & 2025 & 22,208 & 57,850 & 160 & 678,621 & 2,956 \\
+\textbf{BEV} & \textbf{MAPE} & & & \textbf{63\%} & & \textbf{1,172\%} \\
+PHEV & 2023 & 5,778 & 8,932 & 55 & 5,994 & 4 \\
+PHEV & 2024 & 7,994 & 14,279 & 79 & 7,853 & −2 \\
+PHEV & 2025 & 13,722 & 20,648 & 50 & 10,288 & −25 \\
+\textbf{PHEV} & \textbf{MAPE} & & & \textbf{61\%} & & \textbf{10\%} \\
+HEV & 2023 & 54,368 & 83,834 & 54 & 39,330 & −28 \\
+HEV & 2024 & 92,030 & 120,002 & 30 & 37,859 & −59 \\
+HEV & 2025 & 113,101 & 151,663 & 34 & 36,443 & −68 \\
+\textbf{HEV} & \textbf{MAPE} & & & \textbf{40\%} & & \textbf{51\%} \\
+\end{longtable}
+
+\textbf{Tabla 6.2.} Prueba hacia atrás de la curva S (escenario base) frente a «repetir el último crecimiento».
+
+\cajaejemplo{Ejemplo con datos reales}
+
+La curva ajustada hasta 2022 predijo 57,850 BEV para 2025 y se vendieron 22,208: las ventas de BEV se estancaron en 2025. Repetir el último crecimiento (×4.9 en 2022) habría predicho 678,621. La curva S gana con claridad en BEV y en HEV; en PHEV, que creció lento hasta 2025, el crecimiento ingenuo se equivocó menos. El largo plazo es incierto y por eso se presenta como escenarios con bandas.
+
+\end{tcolorbox}
+
+\hypertarget{c7}{%
+\chapter{Series de tiempo y validación de origen móvil}\label{c7}}
+
+\hypertarget{diagnuxf3stico-de-las-series}{%
+\section{Diagnóstico de las series}\label{diagnuxf3stico-de-las-series}}
+
+Se trabaja con \(y_t=\ln(1+V_t)\), que estabiliza la varianza de una serie que creció \textasciitilde100 veces. La descomposición STL (Cleveland et al., 1990), \(y_t=T_t+S_t+R_t\), da las fuerzas de tendencia y estacionalidad (Wang, Smith y Hyndman, 2006):
+\[F_T=\max\!\Big(0,\ 1-\frac{\mathrm{Var}(R_t)}{\mathrm{Var}(T_t+R_t)}\Big),\qquad F_S=\max\!\Big(0,\ 1-\frac{\mathrm{Var}(R_t)}{\mathrm{Var}(S_t+R_t)}\Big). \tag{7.1}\]
+Para la estacionariedad se usan dos pruebas con hipótesis nulas opuestas. ADF: \(\Delta y_t=\alpha+\gamma y_{t-1}+\sum_j\varphi_j\Delta y_{t-j}+\varepsilon_t\) con \(H_0:\gamma=0\) (raíz unitaria). KPSS: \(y_t=\xi t+r_t+\varepsilon_t\), \(r_t=r_{t-1}+u_t\), con \(H_0:\sigma_u^2=0\) (estacionaria).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1168}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1257}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1078}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1168}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1437}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.0539}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 18\tabcolsep) * \real{0.1437}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F\_T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F\_S
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ADF p (nivel)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+KPSS p (nivel)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ADF p (dif.)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+KPSS p (dif.)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SARIMA elegido
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AIC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ljung--Box p (12)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & 0.98 & 0.28 & 0.945 & ≤ 0.01 & \textless{} 0.001 & ≥ 0.10 & (0,1,1)(0,1,1)₁₂ & 117.3 & 0.402 \\
+PHEV & 0.94 & 0.19 & 0.978 & ≤ 0.01 & \textless{} 0.001 & ≥ 0.10 & (1,1,1)(0,1,1)₁₂ & 45.5 & 0.516 \\
+HEV & 0.94 & 0.21 & 0.795 & ≤ 0.01 & \textless{} 0.001 & 0.073 & (0,1,2)(0,1,1)₁₂ & −45.0 & 0.018 \\
+\end{longtable}
+
+\textbf{Tabla 7.1.} Diagnósticos. Las tres series son no estacionarias en nivel (ADF no rechaza, KPSS rechaza) y estacionarias en primera diferencia: se justifica \(d=1\). Domina la tendencia; la estacionalidad es débil. KPSS reporta p acotado en {[}0.01, 0.10{]}.
+
+\hypertarget{los-seis-modelos}{%
+\section{Los seis modelos}\label{los-seis-modelos}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Naive estacional:} \(\hat y_{t+h}=y_{t+h-12\lceil h/12\rceil}\). Línea base obligatoria.
+\item
+  \textbf{Deriva estacional:} naive estacional más el crecimiento interanual medio de los últimos 12 meses.
+\item
+  \textbf{SARIMA}\((p,d,q)(P,D,Q)_{12}\): \(\phi(B)\Phi(B^{12})(1-B)^d(1-B^{12})^D y_t=\theta(B)\Theta(B^{12})\varepsilon_t\), con \(B\) el operador de rezago; órdenes elegidos por \(\mathrm{AIC}=2k-2\ln\hat L\).
+\item
+  \textbf{ETS} aditivo con tendencia amortiguada: \(\ell_t=\alpha(y_t-s_{t-12})+(1-\alpha)(\ell_{t-1}+\varphi b_{t-1})\), \(b_t=\beta^*(\ell_t-\ell_{t-1})+(1-\beta^*)\varphi b_{t-1}\), \(s_t=\gamma(y_t-\ell_t)+(1-\gamma)s_{t-12}\).
+\item
+  \textbf{LightGBM directo:} un modelo por horizonte \(h\) que predice el cambio \(y_{t+h}-y_t\) con rezagos relativos al último valor y el mes.
+\item
+  \textbf{LSTM:} red recurrente con compuertas \(f_t=\sigma(W_f[h_{t-1},x_t]+b_f)\), \(i_t\), \(o_t\) análogas, \(c_t=f_t\odot c_{t-1}+i_t\odot\tanh(W_c[h_{t-1},x_t]+b_c)\), \(h_t=o_t\odot\tanh c_t\); 16 unidades, ventanas de 12 meses de diferencias estandarizadas.
+\end{itemize}
+
+\cajaalerta{Por qué los árboles no sirven para 2040}
+
+Un árbol de regresión predice el promedio de los objetivos de entrenamiento en la hoja: \(\hat f(x)=\sum_m c_m\,\mathbb 1[x\in R_m]\) con \(c_m\) promedios. Un ensamble de árboles es una suma de funciones constantes por tramos y su predicción queda acotada por el rango visto en el entrenamiento: no puede extrapolar una tendencia. Por eso LightGBM se usa solo a corto plazo y sobre \emph{cambios}, y el horizonte a 2040 lo da la curva S.
+
+\end{tcolorbox}
+
+\hypertarget{validaciuxf3n-de-origen-muxf3vil-y-mase-en-escala-logaruxedtmica}{%
+\section{Validación de origen móvil y MASE en escala logarítmica}\label{validaciuxf3n-de-origen-muxf3vil-y-mase-en-escala-logaruxedtmica}}
+
+\cajadefin{Definición: origen móvil (rolling origin)}
+
+Para cada origen \(o\) en los últimos 24 meses, el modelo se entrena solo con \(y_1,\dots,y_o\) y pronostica \(y_{o+1},\dots,y_{o+12}\). Nunca se usa información posterior al origen. Con 24 orígenes se obtienen 222 pronósticos por modelo y tipo.
+
+\end{tcolorbox}
+
+La métrica es el error absoluto escalado medio, calculado en escala logarítmica:
+\[\mathrm{MASE}=\frac{\frac{1}{H}\sum_{h}\big|y_{o+h}-\hat y_{o+h}\big|}{\frac{1}{o-12}\sum_{t=13}^{o}\big|y_t-y_{t-12}\big|},\qquad y=\ln(1+V). \tag{7.2}\]
+El denominador es el error del naive estacional dentro de la muestra. En unidades, ese denominador quedaría dominado por 2016--2020 (decenas de ventas al mes) y el MASE sería engañoso; en escala log no depende del nivel.
+
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+Tipo & Modelo & MASE (log) & MAE (veh./mes) & RMSE (veh./mes) & MAPE (\%) & Pronósticos \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & SARIMA & 0.371 & 685 & 855 & 32.7 & 222 \\
+BEV & LightGBM directo & 0.404 & 670 & 854 & 29.7 & 222 \\
+BEV & Naive estacional & 0.425 & 680 & 859 & 27.7 & 222 \\
+BEV & ETS amortiguado & 0.477 & 751 & 905 & 31.4 & 222 \\
+BEV & Deriva estacional & 0.601 & 1,084 & 1,374 & 51.4 & 222 \\
+BEV & LSTM & 0.723 & 1,882 & 3,940 & 80.1 & 222 \\
+PHEV & LightGBM directo & 0.888 & 909 & 1,201 & 34.3 & 222 \\
+PHEV & Deriva estacional & 0.897 & 942 & 1,192 & 35.6 & 222 \\
+PHEV & SARIMA & 0.930 & 947 & 1,259 & 34.5 & 222 \\
+PHEV & ETS amortiguado & 1.030 & 976 & 1,265 & 37.6 & 222 \\
+PHEV & LSTM & 1.160 & 1,090 & 1,358 & 46.2 & 222 \\
+PHEV & Naive estacional & 1.640 & 1,388 & 1,692 & 54.3 & 222 \\
+HEV & SARIMA & 0.285 & 1,332 & 1,591 & 12.8 & 222 \\
+HEV & ETS amortiguado & 0.310 & 1,319 & 1,644 & 12.1 & 222 \\
+HEV & LightGBM directo & 0.395 & 1,955 & 2,518 & 18.6 & 222 \\
+HEV & Deriva estacional & 0.427 & 2,118 & 2,693 & 21.0 & 222 \\
+HEV & Naive estacional & 0.513 & 2,023 & 2,224 & 19.1 & 222 \\
+HEV & LSTM & 0.664 & 3,449 & 4,902 & 33.2 & 222 \\
+\end{longtable}
+
+\textbf{Tabla 7.2.} Validación de origen móvil a 12 meses. Se marca el mejor modelo por tipo.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/7_validacion_mase.png}
+\caption{\textbf{Figura 7.1.} MASE por modelo y tipo de vehículo.}
+\end{figure}
+
+\hypertarget{residuos-y-calibraciuxf3n-de-intervalos}{%
+\section{Residuos y calibración de intervalos}\label{residuos-y-calibraciuxf3n-de-intervalos}}
+
+La prueba de Ljung--Box, \(Q=n(n+2)\sum_{k=1}^{12}\hat\rho_k^2/(n-k)\), contrasta \(H_0\): residuos sin autocorrelación. En BEV (p = 0.40) y PHEV (0.52) no se rechaza; en HEV (p = 0.02) queda dinámica sin capturar. La \textbf{cobertura} empírica del intervalo de 90\% del SARIMA en el origen móvil fue:
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Tipo & Nivel nominal (\%) & Cobertura observada (\%) & Pronósticos \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & 90 & 100.0 & 222 \\
+PHEV & 90 & 56.8 & 222 \\
+HEV & 90 & 100.0 & 222 \\
+\end{longtable}
+
+\textbf{Tabla 7.3.} En BEV y HEV el intervalo es conservador (demasiado ancho); en PHEV es demasiado estrecho: el salto de 2026 (de \textasciitilde1,100 PHEV al mes en 2025 a \textasciitilde3,000 en 2026) quedó fuera.
+
+\cajaclave{Idea clave del capítulo}
+
+Con \textasciitilde130 meses, un modelo estadístico clásico (SARIMA) es el mejor en 2 de 3 tipos; LightGBM gana por muy poco en PHEV y la LSTM, el más complejo, queda último en BEV y HEV. Reportar que el modelo simple gana también es un resultado.
+
+\end{tcolorbox}
+
+\hypertarget{c8}{%
+\chapter{Convolución de cohortes: de ventas a baterías retiradas}\label{c8}}
+
+Una cohorte vendida durante el año \(c\) (en promedio a mitad de año) tiene, durante el año \(y\), edades entre \(y-c-\tfrac12\) y \(y-c+\tfrac12\). La fracción de la cohorte que sale en el año \(y\) es
+\[p(a)=F\!\left(a+\tfrac12\right)-F\!\left(\max(a-\tfrac12,0)\right),\qquad a=y-c, \tag{8.1}\]
+y los retiros del año \(y\) en el estado \(r\) son la convolución discreta
+\[R_r(y)=\sum_{c\le y}V_r(c)\,p_r(y-c),\qquad V_r(c)=w_r\,V(c). \tag{8.2}\]
+\(w_r\) es la participación del estado en las ventas de los últimos 24 meses y \(F_r\) su Weibull de flota. Las ventas sin entidad usan la mezcla nacional. En forma matricial, \(\mathbf R=\mathbf V\,\mathbf M\) con \(\mathbf M_{c,y}=p(y-c)\) para \(y\ge c\): una matriz triangular superior de Toeplitz.
+
+\cajadefin{Propiedades verificadas (pruebas automáticas)}
+
+(i) \(p(a)\ge0\); (ii) \textbf{conservación}: \(\sum_{a\ge0}p(a)=F(\infty)=1\), así que toda cohorte termina saliendo; (iii) \(\sum_{y'\le y}R(y')\le\sum_{c\le y}V(c)\): nunca se retira más de lo vendido; (iv) la moda de los retiros cae cerca de la moda de Weibull \(\eta\,[(\beta-1)/\beta]^{1/\beta}\).
+
+\end{tcolorbox}
+
+\textbf{De unidades a toneladas.} Con capacidad \(C\) (kWh) y densidad de paquete \(\rho\) (Wh/kg): \(\text{masa}=C\cdot1000/\rho\) kg \(=C/\rho\) toneladas por batería; BEV/PHEV \(\rho\sim U(130,170)\), HEV \(\rho\sim U(37,80)\).
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Tipo & Año & Unidades P50 & Toneladas P50 & Toneladas IC 90\% & MWh P50 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & 2030 & 2,976 & 1,202 & 835--1,620 & 180 \\
+BEV & 2035 & 16,984 & 6,772 & 3,929--12,637 & 1,008 \\
+BEV & 2040 & 66,141 & 26,232 & 9,686--55,484 & 3,857 \\
+PHEV & 2030 & 4,131 & 530 & 380--673 & 80 \\
+PHEV & 2035 & 25,449 & 3,244 & 2,262--4,294 & 489 \\
+PHEV & 2040 & 74,609 & 9,492 & 6,649--12,492 & 1,435 \\
+HEV & 2030 & 18,384 & 405 & 308--613 & 24 \\
+HEV & 2035 & 60,929 & 1,340 & 1,011--2,032 & 79 \\
+HEV & 2040 & 133,309 & 2,934 & 2,189--4,455 & 173 \\
+\end{longtable}
+
+\textbf{Tabla 8.1.} Toneladas que salen de vehículos por tipo, escenario base, con intervalo de 90\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/1_toneladas_retiradas.png}
+\caption{\textbf{Figura 8.1.} Toneladas de baterías que salen de
+vehículos, tres escenarios.}
+\end{figure}
+
+\cajaclave{Idea clave del capítulo}
+
+Las baterías que saldrán en 2030 ya están en circulación: esa cifra (\textasciitilde2,100 t) es la más firme del modelo. La incertidumbre de las ventas futuras domina a partir de 2035. Salir del auto no es llegar al reciclaje: muchas baterías conservan 80\% y pueden tener segunda vida.
+
+\end{tcolorbox}
+
+\hypertarget{c9}{%
+\chapter{Red neuronal para el estado de salud}\label{c9}}
+
+\hypertarget{planteamiento-1}{%
+\section{Planteamiento}\label{planteamiento-1}}
+
+Con las últimas \(w\) mediciones de SoH (suavizado) de una celda se predice su SoH \(h\) mediciones después. El objetivo es el \textbf{cambio}, \(y=\tilde S_{n+h}-\tilde S_n\), para que el modelo aprenda la forma de la degradación y no memorice niveles. Rasgos: los \(w\) valores de la ventana relativos al último, \(\tilde S_n\), la pendiente de la ventana, la temperatura y la posición normalizada en la vida de la celda: \(d=w+4\) rasgos (14 con \(w=10\) en CALCE y NASA; 12 con \(w=8\) en Oxford). En NASA se usan las 4 celdas a 24 °C con curvas largas (B0005, B0006, B0007, B0018).
+
+\hypertarget{arquitectura-y-entrenamiento-implementaciuxf3n-propia-en-numpy}{%
+\section{Arquitectura y entrenamiento (implementación propia en NumPy)}\label{arquitectura-y-entrenamiento-implementaciuxf3n-propia-en-numpy}}
+
+Perceptrón multicapa \(d\to32\to16\to1\) con activación ReLU:
+\[\mathbf a_0=\mathbf x,\qquad \mathbf a_\ell=\max(0,\ \mathbf a_{\ell-1}W_\ell+\mathbf b_\ell),\qquad \hat y=\mathbf a_2W_3+b_3. \tag{9.1}\]
+Pérdida de error cuadrático con regularización \(L_2\):
+\[\mathcal L=\frac1n\sum_{i=1}^n(\hat y_i-y_i)^2+\frac\lambda2\sum_\ell\|W_\ell\|_F^2,\qquad \lambda=10^{-4}. \tag{9.2}\]
+\textbf{Retropropagación.} Con \(\boldsymbol\delta_3=\tfrac2n(\hat{\mathbf y}-\mathbf y)\):
+\[\frac{\partial\mathcal L}{\partial W_\ell}=\mathbf a_{\ell-1}^{\!\top}\boldsymbol\delta_\ell+\lambda W_\ell,\qquad \frac{\partial\mathcal L}{\partial \mathbf b_\ell}=\mathbf 1^{\!\top}\boldsymbol\delta_\ell,\qquad \boldsymbol\delta_{\ell-1}=\big(\boldsymbol\delta_\ell W_\ell^{\!\top}\big)\odot\mathbb 1[\mathbf z_{\ell-1}>0]. \tag{9.3}\]
+\textbf{Optimizador Adam} (Kingma y Ba, 2015), con \(\alpha=3\times10^{-3}\), \(\beta_1=0.9\), \(\beta_2=0.999\), lotes de 128 y 400 épocas:
+\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\quad \theta_t=\theta_{t-1}-\alpha\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\epsilon}. \tag{9.4}\]
+Inicialización de He, \(W_\ell\sim\mathcal N(0,2/\text{fan}_{\text{in}})\), adecuada para ReLU. Entradas y salida estandarizadas.
+
+\textbf{Ensamble.} Cinco redes con semillas 42--46; la predicción es la media \(\bar y=\tfrac15\sum_j\hat y^{(j)}\) y la desviación entre miembros \(s\) aproxima la incertidumbre del modelo (no la del ruido de medición).
+
+\hypertarget{validaciuxf3n}{%
+\section{Validación}\label{validaciuxf3n}}
+
+\textbf{Dejando una celda fuera} (equivalente a GroupKFold con un grupo por celda): la celda de prueba nunca aparece en el entrenamiento, para evitar fuga de información entre mediciones de la misma celda. Se compara con dos referencias: persistencia (\(\hat y=0\)) y extrapolación lineal de la ventana.
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Conjunto & Celdas & Persistencia & Lineal & MLP (ensamble) & Cobertura ±2s (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CALCE (h = 50 ciclos) & 6 & 5.88 & 4.29 & \textbf{3.17} & 63 \\
+NASA 24 °C (h = 5 ciclos) & 4 & 1.55 & 1.59 & \textbf{1.39} & 62 \\
+Oxford (h = 500 ciclos de manejo) & 8 & 1.78 & 0.62 & \textbf{0.45} & 66 \\
+\end{longtable}
+
+\textbf{Tabla 9.1.} RMSE del SoH predicho, en puntos porcentuales. Horizontes: CALCE 50 ciclos, NASA 5 ciclos, Oxford 500 ciclos de manejo.
+
+\hypertarget{transferencia-a-temperatura-alta}{%
+\section{Transferencia a temperatura alta}\label{transferencia-a-temperatura-alta}}
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Modelo & Ventanas & RMSE (pp) & MAE (pp) & Cobertura ±2s (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Persistencia & 104 & 1.37 & 1.30 & --- \\
+Extrapolación lineal & 104 & 0.66 & 0.52 & --- \\
+MLP (ensamble) & 104 & 1.16 & 0.90 & 79 \\
+\end{longtable}
+
+\textbf{Tabla 9.2.} Entrena con NASA a 24 °C y prueba con NASA a 43 °C (104 ventanas).
+
+\cajaalerta{Resultados a leer con cuidado}
+
+(1) Dentro de su rango, la red es el mejor modelo en los tres conjuntos; \textbf{fuera de su temperatura de entrenamiento, la extrapolación lineal la supera}. Un modelo entrenado con celdas de laboratorio de EE. UU. y Reino Unido no se debe aplicar sin más al calor del sureste mexicano. (2) La banda ±2s del ensamble cubre 62--66\% de los casos, no \textasciitilde95\%: la dispersión entre redes subestima la incertidumbre total.
+
+\end{tcolorbox}
+
+\hypertarget{c10}{%
+\chapter{CO₂ de ciclo de vida, Monte Carlo y Sobol}\label{c10}}
+
+\hypertarget{modelo-por-kiluxf3metro}{%
+\section{Modelo por kilómetro}\label{modelo-por-kiluxf3metro}}
+
+Unidad funcional: gramos de CO₂e por kilómetro, de la mina al fin de uso. Para el eléctrico, con batería de \(C\) kWh, factor de fabricación \(E_b\) (kg CO₂e/kWh; 56--100 de GREET y literatura) y crédito de reciclaje \(\kappa\):
+\[B=C\,E_b\,(1-\kappa),\qquad e_{\text{uso}}^{\text{BEV}}=c_{\text{kWh/km}}\;I_{\text{red}}\;(1+\lambda_{\text{T\&D}}). \tag{10.1}\]
+Si la batería muere antes que el auto (\(T_{\text{bat}}<T_{\text{veh}}\)), con probabilidad \(p\) se reemplaza (dos baterías, \(D=k_a T_{\text{veh}}\) km) y con \(1-p\) el auto se desecha (una batería, \(D=k_aT_{\text{bat}}\)). Se usa el valor esperado:
+\[e^{\text{BEV}}=p\,\frac{G+2B}{k_aT_{\text{veh}}}+(1-p)\,\frac{G+B}{k_a\min(T_{\text{bat}},T_{\text{veh}})}+e_{\text{uso}}^{\text{BEV}}, \tag{10.2}\]
+\[e^{\text{gas}}=\frac{G+B_{\text{Pb}}}{k_aT_{\text{veh}}}+\frac{E_{\text{gas}}}{r_{\text{km/l}}}, \tag{10.3}\]
+con \(G\) la fabricación del vehículo sin batería de tracción y \(B_{\text{Pb}}=0.04\) t (batería de plomo; IEA).
+
+\textbf{Punto de equilibrio.} El eléctrico empieza con una deuda de carbono \(B-B_{\text{Pb}}\) y la paga con el ahorro por km en uso:
+\[D^*=\frac{B-B_{\text{Pb}}}{e^{\text{gas}}_{\text{uso}}-e^{\text{BEV}}_{\text{uso}}}. \tag{10.4}\]
+
+\hypertarget{monte-carlo}{%
+\section{Monte Carlo}\label{monte-carlo}}
+
+Las 13 entradas se muestrean de forma independiente (tabla A.1). La vida de la batería se muestrea por \textbf{transformada inversa} de la distribución empírica de la flota (capítulo 5, mezcla nacional ponderada por ventas), la del vehículo con \(t=\eta[-\ln(1-u)]^{1/\beta}\) y la intensidad de la red, de los 24 meses más recientes de CENACE (393--442 g/kWh). Con \(n=20{,}000\):
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Variable & P5 & P50 & P95 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Eléctrico (BEV), g CO₂e/km & 110 & \textbf{147} & 241 \\
+Gasolina, g CO₂e/km & 227 & \textbf{276} & 350 \\
+Reducción del eléctrico (\%) & 22.8 & \textbf{45.4} & 59.9 \\
+Uso del eléctrico (red), g/km & 65 & \textbf{78} & 93 \\
+Uso del auto de gasolina, g/km & 197 & \textbf{232} & 283 \\
+Km para pagar la batería (equilibrio) & 14,350 & \textbf{26,781} & 47,000 \\
+Vida de la batería BEV (años) & 8.8 & \textbf{17.0} & 26.5 \\
+Vida del vehículo (años) & 6.0 & \textbf{14.1} & 23.0 \\
+Probabilidad de que el eléctrico emita menos & & \textbf{99.5\%} & \\
+\end{longtable}
+
+\textbf{Tabla 10.1.} Resultados del Monte Carlo con la red actual.
+
+\hypertarget{anuxe1lisis-de-sensibilidad-global-de-sobol}{%
+\section{Análisis de sensibilidad global de Sobol}\label{anuxe1lisis-de-sensibilidad-global-de-sobol}}
+
+\cajadefin{Definición: índices de Sobol}
+
+Si \(Y=f(X_1,\dots,X_k)\) con entradas independientes, la descomposición de Hoeffding--Sobol da \(\mathrm{Var}(Y)=\sum_iV_i+\sum_{i<j}V_{ij}+\dots\). Se definen
+\[S_i=\frac{\mathrm{Var}\big(\mathbb E[Y\mid X_i]\big)}{\mathrm{Var}(Y)},\qquad S_{T_i}=\frac{\mathbb E\big[\mathrm{Var}(Y\mid X_{\sim i})\big]}{\mathrm{Var}(Y)}=1-\frac{\mathrm{Var}\big(\mathbb E[Y\mid X_{\sim i}]\big)}{\mathrm{Var}(Y)}. \tag{10.5}\]
+\(S_i\) es la fracción de la varianza que explica \(X_i\) sola; \(S_{T_i}\) incluye sus interacciones. \(\sum_iS_i=1\) si el modelo es aditivo.
+
+\end{tcolorbox}
+
+\textbf{Estimación.} Con dos matrices \(A,B\in\mathbb R^{N\times k}\) de muestras independientes y \(A_B^{(i)}\) (la matriz \(A\) con la columna \(i\) de \(B\)), los estimadores de Saltelli (2010) y Jansen (1999) son
+\[\hat V_i=\frac1N\sum_{j=1}^Nf(B)_j\big[f(A_B^{(i)})_j-f(A)_j\big],\qquad \hat E_{T_i}=\frac1{2N}\sum_{j=1}^N\big[f(A)_j-f(A_B^{(i)})_j\big]^2, \tag{10.6}\]
+con \(\hat S_i=\hat V_i/\hat V\) y \(\hat S_{T_i}=\hat E_{T_i}/\hat V\). Costo: \(N(k+2)=8{,}192\times15=122{,}880\) evaluaciones; intervalos por bootstrap de las filas. El estimador se verificó con la función de Ishigami, \(f=\sin x_1+7\sin^2x_2+0.1x_3^4\sin x_1\), cuyos índices analíticos (\(S_1=0.314\), \(S_2=0.442\), \(S_3=0\), \(S_{T_3}=0.244\)) se recuperan con error menor que 0.03.
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Entrada & S\textsubscript{T} & S\textsubscript{T} IC 90\% & S\textsubscript{1} & S\textsubscript{1} IC 90\% \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Rendimiento del auto de gasolina & 0.530 & 0.483--0.564 & 0.490 & 0.417--0.560 \\
+Vida del vehículo (cuantil) & 0.233 & 0.182--0.300 & 0.146 & 0.110--0.182 \\
+Vida de la batería (cuantil de la flota) & 0.094 & 0.086--0.103 & 0.053 & 0.027--0.076 \\
+Kilómetros por año & 0.084 & 0.078--0.089 & 0.066 & 0.042--0.095 \\
+Capacidad de la batería BEV & 0.077 & 0.062--0.100 & 0.053 & 0.030--0.077 \\
+Consumo del eléctrico & 0.050 & 0.045--0.053 & 0.051 & 0.033--0.073 \\
+Emisiones de fabricar la batería & 0.029 & 0.027--0.031 & 0.037 & 0.024--0.052 \\
+Probabilidad de reemplazar la batería & 0.009 & 0.008--0.011 & 0.007 & {[}−0.001, 0.014{]} \\
+Intensidad de la red (cuantil CENACE) & 0.004 & 0.004--0.004 & −0.005 & {[}−0.010, 0.001{]} \\
+Crédito de reciclaje & 0.002 & 0.002--0.002 & −0.003 & {[}−0.008, 0.002{]} \\
+Pérdidas de transmisión y distribución & 0.001 & 0.001--0.001 & 0.006 & 0.002--0.009 \\
+Emisiones de la gasolina (pozo a rueda) & 0.001 & 0.001--0.001 & 0.006 & 0.002--0.008 \\
+Fabricación del vehículo sin batería & 0.001 & 0.001--0.001 & 0.000 & {[}−0.003, 0.002{]} \\
+\end{longtable}
+
+\textbf{Tabla 10.2.} Índices de Sobol para el ahorro \(e^{\text{gas}}-e^{\text{BEV}}\) (g/km). \(\sum S_i=0.91\): el modelo es casi aditivo.
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/8_sobol.png}
+\caption{\textbf{Figura 10.1.} Efecto total (barras, IC 90\%) y de
+primer orden (puntos).}
+\end{figure}
+
+\cajaclave{Idea clave del capítulo}
+
+El eléctrico emite 45\% menos por km con la red actual y es más limpio en el 99.5\% de las simulaciones. La conclusión es robusta; su \emph{magnitud} depende sobre todo de con qué auto de gasolina se compara y de cuántos años dura el vehículo. La red casi no pesa en Sobol porque se varió solo dentro de su rango actual; su efecto aparece entre escenarios (capítulo 11).
+
+\end{tcolorbox}
+
+\hypertarget{c11}{%
+\chapter{Escenarios, minas y quién paga}\label{c11}}
+
+\hypertarget{escenarios-de-red}{%
+\section{Escenarios de red}\label{escenarios-de-red}}
+
+Se repite el Monte Carlo cambiando solo la intensidad media de la red durante la vida del auto (factores sobre el dato de CENACE, cuya generación limpia fue \textasciitilde23\% en los últimos 24 meses):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2549}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0622}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1679}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0808}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1492}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0933}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1617}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Escenario de red
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+g CO₂e/kWh
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Eléctrico g/km P50 (IC 90\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gasolina g/km
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reducción \% P50 (IC 90\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Equilibrio (km)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+P(eléctrico emite menos) \%
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+actual (CENACE, últimos 24 meses) & 416 & 147 (109--242) & 276 & 45.5 (23--60) & 26,958 & 99.5 \\
+fósil (sin nuevas renovables, +15\%) & 479 & 159 (120--254) & 276 & 41.0 (19--56) & 29,233 & 99.3 \\
+limpia (la mitad de la intensidad actual) & 208 & 107 (73--202) & 276 & 60.3 (37--73) & 21,458 & 99.8 \\
+muy limpia (75\% limpia, \textasciitilde120 g/kWh) & 117 & 90 (56--185) & 276 & 66.8 (42--79) & 19,669 & 99.8 \\
+\end{longtable}
+
+\textbf{Tabla 11.1.} Comparación por escenario de red. La reducción mediana va de 41\% (red fósil) a 67\% (red muy limpia).
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/2_co2_por_escenario_red.png}
+\caption{\textbf{Figura 11.1.} Emisiones por km del eléctrico frente a
+gasolina, por escenario de red.}
+\end{figure}
+
+\hypertarget{vegetaciuxf3n-en-zonas-mineras-mannkendall-y-theilsen}{%
+\section{Vegetación en zonas mineras: Mann--Kendall y Theil--Sen}\label{vegetaciuxf3n-en-zonas-mineras-mannkendall-y-theilsen}}
+
+NDVI \(=(\rho_{\text{NIR}}-\rho_{\text{Rojo}})/(\rho_{\text{NIR}}+\rho_{\text{Rojo}})\) a partir de Landsat 8/9 Colección 2, nivel 2 (reflectancia \(=0.0000275\,\mathrm{DN}-0.2\)), con máscara de nubes por bits de \texttt{QA\_PIXEL} y mediana anual en una caja de ±0.05° alrededor de cada mina.
+
+\textbf{Mann--Kendall} (tendencia monótona, no paramétrica): \(S=\sum_{i<j}\operatorname{sgn}(x_j-x_i)\), con \(\mathrm{Var}(S)=\tfrac{n(n-1)(2n+5)}{18}\) sin empates, equivalente a la \(\tau\) de Kendall entre NDVI y año, \(\tau=S/\binom n2\). Con \(n=12\) se usa la distribución exacta. \textbf{Theil--Sen}: pendiente \(\hat m=\operatorname{mediana}\{(x_j-x_i)/(j-i):i<j\}\), robusta a valores atípicos (punto de quiebre \textasciitilde29\%), con intervalo de Sen.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1801}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0624}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0831}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1109}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1940}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1386}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1316}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0693}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Zona
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Años
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+τ de Kendall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p (Mann--Kendall)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pendiente/año (IC 90\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDVI 3 primeros años
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDVI 3 últimos años
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cambio (\%)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Cananea, Son. (cobre) & 2014-2025 & −0.879 & \textless{} 0.001 & −0.0056 ({[}−0.0073, −0.0040{]}) & 0.221 & 0.171 & −22.9 \\
+Bacadéhuachi, Son. (litio) & 2014-2025 & −0.212 & 0.381 & −0.0035 ({[}−0.0070, 0.0050{]}) & 0.364 & 0.357 & −2.0 \\
+Molango, Hgo. (manganeso) & 2014-2025 & −0.364 & 0.116 & −0.0024 ({[}−0.0048, 0.0001{]}) & 0.822 & 0.804 & −2.1 \\
+\end{longtable}
+
+\textbf{Tabla 11.2.} Tendencias de NDVI 2014--2025.
+
+\cajaalerta{Lo que el NDVI no prueba}
+
+Solo Cananea muestra una pérdida significativa de vegetación (−23\%, p \textless{} 0.001). Sin zonas de control cercanas ni precipitación, una tendencia \textbf{no prueba causalidad}: la sequía del noroeste podría producir lo mismo. En Bacadéhuachi, la reserva de litio se decretó en 2023 y no hay explotación a escala, así que la falta de señal es esperable.
+
+\end{tcolorbox}
+
+\hypertarget{quiuxe9n-paga}{%
+\section{¿Quién paga?}\label{quiuxe9n-paga}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Dónde se emite.} De los 147 g/km medianos del eléctrico, 68.9 g/km (47\%) son de fabricación. La batería casi siempre es importada y su huella queda en países mineros y fabricantes; la carrocería puede fabricarse en México. Los 78.3 g/km de uso (53\%) se emiten en México.
+\item
+  \textbf{Clima.} En los 9 estados con 24 °C o más de media, la batería BEV dura 9.7 años en promedio contra 15.8 en el resto: generan residuo antes y reemplazan baterías con más frecuencia.
+\item
+  \textbf{Volumen.} En 2035 la CDMX concentraría \textasciitilde3,100 t de baterías retiradas, seguida del Estado de México, Jalisco y Nuevo León (\textasciitilde1,000--1,100 t cada uno).
+\item
+  \textbf{Minerales.} Según USGS (2026), México produce grafito natural (740 t en 2025; reservas de 3.1 Mt) y aparece como origen de importaciones de grafito, manganeso y níquel de EE. UU.; no aparece como productor de litio.
+\end{itemize}
+
+\textbf{Marco ético y normativo.} Acuerdo de París (la descarbonización de la red multiplica el beneficio), Agenda 2030 (ODS 7 energía asequible y no contaminante; 12 producción y consumo responsables, reciclaje; 13 acción por el clima) y Convenio sobre la Diversidad Biológica (vigilar la vegetación en zonas mineras).
+
+\hypertarget{c12}{%
+\chapter{Línea 2: segunda vida, reciclaje y brecha}\label{c12}}
+
+Salir del vehículo no es llegar al reciclaje. Este capítulo responde tres preguntas de la línea de sustentabilidad 2 (gestión inteligente de baterías): cuántas baterías retiradas pueden reutilizarse, cuándo llegarían al reciclaje y si México tiene dónde reciclarlas.
+
+\hypertarget{aptitud-para-segunda-vida}{%
+\section{Aptitud para segunda vida}\label{aptitud-para-segunda-vida}}
+
+Para cada celda de laboratorio que llega a 80\% se mide cuánto tarda en bajar a 70\%, como fracción de su primera vida:
+\[m=\frac{t_{70}-t_{80}}{t_{80}}. \tag{12.1}\]
+Una celda es \textbf{apta} si \(m\ge m_{\min}\) (sin «codo» de degradación acelerada). Si nunca llega a 70\%, el margen observado es una cota inferior: es apta si ya supera el mínimo; si no, es indeterminada y sale del denominador. La incertidumbre se estima con bootstrap estratificado por conjunto.
+
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Margen mínimo & Celdas aptas & No aptas & Indeterminadas & p apta & IC 90\% \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+20\% & 12 & 0 & 2 & 1.00 & 1.00--1.00 \\
+10\% & 14 & 0 & 0 & 1.00 & 1.00--1.00 \\
+30\% & 6 & 5 & 3 & 0.55 & 0.40--0.70 \\
+\end{longtable}
+
+\textbf{Tabla 12.1.} Celdas aptas según el margen mínimo (supuesto base: 20\%, sensibilidad 10\% y 30\%).
+
+En la flota, una batería sale del auto por el vehículo (con SoH \textgreater{} 80\%) o por la batería (SoH ≈ 80\%), con fracción \(p_b\) por estado y tipo (capítulo 5). Las toneladas retiradas \(R\) se reparten así:
+\[R_{\text{veh}}=(1-p_b)R,\qquad R_{\text{2a}}=p_b\,p_{\text{apta}}\,R,\qquad R_{\text{rec}}=p_b\,(1-p_{\text{apta}})\,R. \tag{12.2}\]
+Los híbridos (HEV) van a reciclaje directo: sus paquetes son pequeños y están diseñados para durar la vida del auto.
+
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+Tipo & p\_b & Toneladas & Sale con SoH \textgreater{} 80\% & Segunda vida & Reciclaje directo & \% apto \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+BEV & 0.40 & 6,772 & 4,047 & 2,725 & 0 & 100 \\
+HEV & 0.00 & 1,340 & 0 & 0 & 1,340 & 0 \\
+PHEV & 0.61 & 3,244 & 1,258 & 1,986 & 0 & 100 \\
+\textbf{Total} & --- & 11,356 & 5,305 & 4,711 & 1,340 & 88 \\
+\end{longtable}
+
+\textbf{Tabla 12.2.} Destino de las toneladas retiradas en 2035 (escenario base, margen 20\%).
+
+\hypertarget{reciclaje-retrasado}{%
+\section{Reciclaje retrasado}\label{reciclaje-retrasado}}
+
+Una batería en segunda vida llega al reciclaje \(d\) años después; \(d\) se reparte uniforme entre \(\lfloor q_{25}(m)L\rceil\) y \(\lfloor q_{75}(m)L\rceil\), con \(L\) la vida mediana de la batería en la flota. Con adopción \(a\) (fracción de aptas que de verdad entra a segunda vida), la llegada al reciclaje en el año \(y\) es
+\[Q(y)=R_{\text{rec}}(y)+(1-a)\big[R_{\text{veh}}(y)+R_{\text{2a}}(y)\big]+\frac{a}{|D|}\sum_{d\in D}\big[R_{\text{veh}}(y-d)+R_{\text{2a}}(y-d)\big]. \tag{12.3}\]
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Año & Retiradas & Reciclaje, adopción 0\% & Reciclaje, adopción 50\% & Reciclaje, adopción 100\% \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2030 & 2,137 & 2,137 & 1,352 & 568 \\
+2035 & 11,356 & 11,356 & 7,294 & 3,232 \\
+2040 & 38,657 & 38,657 & 26,022 & 13,386 \\
+\end{longtable}
+
+\textbf{Tabla 12.3.} Toneladas que llegan a reciclaje según la adopción de segunda vida. La segunda vida no elimina el reciclaje: lo pospone.
+
+\hypertarget{brecha-de-capacidad-semarnat}{%
+\section{Brecha de capacidad (SEMARNAT)}\label{brecha-de-capacidad-semarnat}}
+
+Se procesaron 937 autorizaciones de los directorios de empresas autorizadas para el manejo de residuos peligrosos. Una autorización cuenta como de litio si su texto menciona baterías, pilas, acumuladores o celdas de litio (se excluyen compuestos como hidróxido o jabón de litio). La brecha por estado es la capacidad autorizada de reciclaje de litio menos las toneladas retiradas.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0857}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0965}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1125}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1661}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1929}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1393}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1769}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Entidad
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Retiradas 2035 (t)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reciclaje directo (t)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reciclaje RP autorizado (t/año)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reciclaje de baterías (plomo, t/año)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reciclaje de litio (t/año)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Acopio con litio (autorizaciones)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ciudad de México & 3,131 & 295 & 12,002 & 0 & 0 & 2 \\
+México & 1,114 & 184 & 565,314 & 311,904 & 0 & 14 \\
+Jalisco & 1,102 & 109 & 112,350 & 11,300 & 0 & 2 \\
+Nuevo León & 1,031 & 138 & 2,383,712 & 1,109,213 & 0 & 10 \\
+Sinaloa & 584 & 25 & 53,405 & 0 & 0 & 0 \\
+Yucatán & 435 & 36 & 15,840 & 0 & 0 & 0 \\
+Guanajuato & 374 & 57 & 85,824 & 0 & 0 & 7 \\
+Puebla & 337 & 46 & 239,875 & 0 & 0 & 0 \\
+Baja California & 320 & 29 & 928,170 & 20,750 & 0 & 5 \\
+Querétaro & 317 & 33 & 201,905 & 8,359 & 0 & 2 \\
+\end{longtable}
+
+\textbf{Tabla 12.4.} Las 10 entidades con más toneladas en 2035 frente a su capacidad autorizada. Reciclaje RP = todo el reciclaje de residuos peligrosos (Rubro 1).
+
+\begin{figure}[H]
+\centering
+\includegraphics{figuras/9_brecha_reciclaje_estatal.png}
+\caption{\textbf{Figura 12.1.} Toneladas de 2035 por destino y capacidad
+autorizada de reciclaje de litio.}
+\end{figure}
+
+\cajaclave{Idea clave del capítulo}
+
+México tiene 2.02 millones t/año de reciclaje autorizado para plomo-ácido y \textbf{0 t/año para litio}: las 32 entidades están en déficit total. Hay 56 autorizaciones de acopio que aceptan litio en 15 estados, pero almacenar no es reciclar. La segunda vida puede posponer gran parte de la demanda de reciclaje y dar tiempo para construir plantas.
+
+\end{tcolorbox}
+
+\hypertarget{sensibilidad-al-umbral-de-retiro}{%
+\section{Sensibilidad al umbral de retiro}\label{sensibilidad-al-umbral-de-retiro}}
+
+Las garantías de las armadoras suelen cubrir hasta 70\% de capacidad. Con retiro al 70\% (vida calendario escalada ×1.5) la batería dura más y más autos terminan antes que ella:
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Año & Retiro al 80\% (t) & Retiro al 70\% (t) & Diferencia \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2030 & 2,137 & 1,838 & −14\% \\
+2035 & 11,356 & 9,499 & −16\% \\
+2040 & 38,657 & 32,980 & −15\% \\
+\end{longtable}
+
+\textbf{Tabla 12.5.} Toneladas retiradas con umbral de 80\% (base) y 70\% (escenario base de ventas). La brecha sigue siendo total.
+
+\hypertarget{marco-legal}{%
+\section{Marco legal}\label{marco-legal}}
+
+México tiene un marco general (LGPGIR, última reforma DOF 19-01-2026; NOM-161 y su modificación de 2014; NOM-052) pero no una norma específica para baterías de tracción: el litio es residuo de manejo especial (art. 19 IX) salvo que muestre características CRETIB, y no aparece en la lista de peligrosos con plan de manejo (art. 31). La Ley General de Economía Circular (DOF 19-01-2026) crea la responsabilidad extendida del productor, aplicable solo mediante acuerdos sectoriales que aún no existen para baterías. El referente es el Reglamento (UE) 2023/1542: pasaporte de batería con SoH desde el 18 feb 2027 (art. 77, anexo XIII), recuperación de litio de 50\% en 2027 y 80\% en 2031 (anexo XII) y contenido reciclado mínimo de 6\% de litio en 2031 (art. 8). Detalle y citas en \texttt{docs/marco\_regulatorio.md}.
+
+\cajaalerta{Límites de este capítulo}
+
+La capacidad de SEMARNAT es autorizada, no procesada, y la detección de litio es por texto libre. El margen mínimo, la duración de la segunda vida y su adopción son supuestos con rango. No hay datos del canal informal.
+
+\end{tcolorbox}
+
+\hypertarget{c13}{%
+\chapter{Límites y amenazas a la validez}\label{c13}}
+
+Se ordenan con la clasificación clásica de amenazas a la validez (Shadish, Cook y Campbell, 2002).
+
+\hypertarget{validez-de-constructo-medimos-lo-que-decimos-medir}{%
+\subsection{Validez de constructo: ¿medimos lo que decimos medir?}\label{validez-de-constructo-medimos-lo-que-decimos-medir}}
+
+\begin{itemize}
+\tightlist
+\item
+  El SoH mide capacidad, no potencia ni resistencia interna; el fin de vida real también depende de la potencia.
+\item
+  El NDVI es un indicador indirecto del daño ambiental; no mide agua, suelo ni salud.
+\item
+  La comparación es solo de CO₂e; no incluye partículas, agua ni impactos locales de la minería.
+\end{itemize}
+
+\hypertarget{validez-interna-la-relaciuxf3n-es-causal}{%
+\subsection{Validez interna: ¿la relación es causal?}\label{validez-interna-la-relaciuxf3n-es-causal}}
+
+\begin{itemize}
+\tightlist
+\item
+  Tendencias de NDVI sin grupo de control ni covariables de lluvia: no se atribuyen a la mina.
+\item
+  La censura se supone no informativa (el fin de la prueba no depende del estado de la celda).
+\end{itemize}
+
+\hypertarget{validez-externa-se-generaliza}{%
+\subsection{Validez externa: ¿se generaliza?}\label{validez-externa-se-generaliza}}
+
+\begin{itemize}
+\tightlist
+\item
+  Celdas de laboratorio (LiCoO₂, NCA, Kokam) de EE. UU. y Reino Unido; no son paquetes automotrices ni operan en México. La prueba de transferencia térmica (capítulo 9) muestra el riesgo.
+\item
+  Valores de fabricación de batería con supuestos de EE. UU. (GREET 2018) y una fuente secundaria (Llamas-Orozco et al., 2023, por verificar).
+\item
+  Temperatura del aire, no del paquete: el manejo térmico del auto amortigua el efecto; Arrhenius por debajo de 25 °C es una extrapolación.
+\item
+  CENACE solo publica a nivel nacional: no se pudo comparar la red por región.
+\end{itemize}
+
+\hypertarget{validez-de-la-conclusiuxf3n-estaduxedstica}{%
+\subsection{Validez de la conclusión estadística}\label{validez-de-la-conclusiuxf3n-estaduxedstica}}
+
+\begin{itemize}
+\tightlist
+\item
+  Muestras pequeñas (6 celdas en CALCE; 26 en total); la aproximación \(\chi^2\) de la prueba de razón es gruesa.
+\item
+  Selección del mejor modelo entre seis con los mismos datos de validación: el ganador tiene un sesgo optimista leve.
+\item
+  Intervalos mal calibrados: ensamble de la red (62--66\%) e intervalo de SARIMA en PHEV (57\%).
+\item
+  Las bandas de toneladas suman percentiles por tipo; son conservadoras.
+\item
+  Supuestos sin dato mexicano (vida del auto, vida calendario, factor laboratorio→vehículo, pérdidas de red, carrocería, crédito de reciclaje, techo de participación). Todos tienen rango y entran en Sobol o en escenarios.
+\item
+  Factores de emisión provisionales para turbogás (490), térmica convencional y combustión interna (820 g/kWh).
+\end{itemize}
+
+\cajaalerta{No hay validación directa del resultado final}
+
+No existen datos públicos de baterías retiradas en México. El modelo se validó por partes (ventas con prueba hacia atrás, vida con laboratorio, estimadores con datos simulados) y se reporta como escenarios con bandas, no como pronóstico puntual.
+
+\end{tcolorbox}
+
+\hypertarget{c14}{%
+\chapter{Cómo reproducir los resultados}\label{c14}}
+
+Desde la raíz del proyecto, con el entorno virtual activo (Python 3.12):
+
+\begin{verbatim}
+.venv\Scripts\python -m unittest discover -s tests       # 47 pruebas
+.venv\Scripts\python -m modelos.ejecutar_vida_util       # cap. 3-4
+.venv\Scripts\python -m modelos.ejecutar_vida_flota      # cap. 5
+.venv\Scripts\python -m modelos.ejecutar_ventas          # cap. 6-7
+.venv\Scripts\python -m modelos.ejecutar_flujo_eol       # cap. 8
+.venv\Scripts\python -m modelos.ejecutar_series          # cap. 7 (diagnósticos)
+.venv\Scripts\python -m modelos.ejecutar_soh             # cap. 9
+.venv\Scripts\python -m modelos.ejecutar_riesgo          # cap. 10-11
+.venv\Scripts\python -m modelos.ejecutar_etica           # cap. 11
+.venv\Scripts\python -m modelos.ejecutar_segunda_vida    # cap. 12
+.venv\Scripts\python -m modelos.ejecutar_reciclaje_retrasado  # cap. 12
+.venv\Scripts\python -m modelos.ejecutar_brecha_reciclaje # cap. 12 (requiere SEMARNAT en el ETL)
+.venv\Scripts\python -m modelos.ejecutar_figuras         # figuras 1-8
+.venv\Scripts\python -m modelos.ejecutar_figura_brecha   # figura 9
+.venv\Scripts\python -m modelos.generar_extenso          # este documento
+\end{verbatim}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4365}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4850}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0485}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Archivo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cap.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{etl/} & Descarga, limpieza, manifiesto SHA-256, tabla de faltantes & 2 \\
+\texttt{modelos/vida\_util/eol\_celdas.py} & SoH, mediana móvil, cruce sostenido, censura y exclusiones & 3 \\
+\texttt{modelos/vida\_util/weibull.py} & Weibull: F, S, f, h; MLE con censura; β común; razón de verosimilitudes; bootstrap & 4 \\
+\texttt{modelos/vida\_util/arrhenius.py} & Factor de aceleración y su promedio mensual & 5 \\
+\texttt{modelos/vida\_util/flota.py} & Simulación de vehículos y Weibull de flota por estado & 5 \\
+\texttt{modelos/ventas/preparar.py} & Series mensuales y anuales por tipo a partir de INEGI & 6--7 \\
+\texttt{modelos/ventas/curva\_s.py} & Curva S por mínimos cuadrados ponderados en logit; bootstrap de residuos & 6 \\
+\texttt{modelos/ventas/corto\_plazo.py} & Seis modelos, origen móvil y MASE en escala log & 7 \\
+\texttt{modelos/ejecutar\_series.py} & STL, ADF, KPSS, Ljung--Box, cobertura de intervalos & 7 \\
+\texttt{modelos/flujo\_eol/convolucion.py} & Convolución de cohortes y paso a toneladas & 8 \\
+\texttt{modelos/soh/red.py,\ datos.py} & MLP en NumPy (retropropagación, Adam), ensamble; ventanas de SoH & 9 \\
+\texttt{modelos/riesgo/ciclo\_vida.py} & g CO₂e/km del eléctrico y de gasolina; punto de equilibrio & 10 \\
+\texttt{modelos/riesgo/sobol.py} & Estimadores de Saltelli y Jansen con bootstrap & 10 \\
+\texttt{modelos/ejecutar\_etica.py} & Escenarios de red, Mann--Kendall, Theil--Sen, reparto de emisiones & 11 \\
+\texttt{etl/semarnat.py} & Limpieza de los directorios de SEMARNAT, claves INEGI y clasificación de litio/plomo & 12 \\
+\texttt{modelos/segunda\_vida/clasificacion.py} & Margen 80→70 \% por celda, aptitud, bootstrap y destinos & 12 \\
+\texttt{modelos/ejecutar\_reciclaje\_retrasado.py} & Llegada al reciclaje con segunda vida (retraso uniforme) & 12 \\
+\texttt{modelos/ejecutar\_brecha\_reciclaje.py} & Capacidades autorizadas por estado y brecha contra las bajas & 12 \\
+\texttt{modelos/ejecutar\_figuras.py,\ ejecutar\_figura\_brecha.py} & Las nueve figuras & --- \\
+\texttt{modelos/config\_fase3.yaml} & Todos los supuestos con su fuente & A \\
+\end{longtable}
+
+\textbf{Tabla 14.1.} Dónde está el código de cada parte.
+
+\hypertarget{verificaciuxf3n-independiente-las-47-pruebas}{%
+\section{Verificación independiente: las 47 pruebas}\label{verificaciuxf3n-independiente-las-47-pruebas}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1963}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.0808}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6929}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Grupo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pruebas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué se verifica
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Weibull & 9 & F y su cuantil son inversas; S + F = 1; f integra 1; recupera β y η con y sin censura; ignorar la censura subestima la vida; sin eventos falla; β común con unidades distintas; el bootstrap cubre el valor verdadero \\
+Fin de vida & 3 & cruce interpolado; un pico aislado no cuenta; censura y exclusión \\
+Arrhenius y flota & 3 & AF = 1 a 25 °C y crece con T; desigualdad de Jensen; la batería HEV se retira con el auto \\
+Convolución & 4 & caso determinista; conservación y no negatividad; retiros ≤ ventas acumuladas; moda cerca de la vida típica \\
+Curva S & 1 & recupera k y t₀ de datos simulados \\
+Red neuronal & 2 & aprende una función no lineal; el ensamble es reproducible con la semilla \\
+Sobol & 1 & recupera los índices analíticos de la función de Ishigami \\
+Ciclo de vida & 1 & coincide con un cálculo hecho a mano \\
+ETL (sintéticas) & 15 & formatos de INEGI y CENACE, factores de emisión, lectura de baterías, POWER, GREET, USGS, NDVI \\
+Línea 2 & 8 & clasificación de litio (positivos y negativos), claves INEGI sin pérdida de estados, lectura cp1252 y capacidades, destinos que suman el total, margen y clases por celda \\
+\end{longtable}
+
+\textbf{Tabla 14.2.} Qué verifica cada grupo de pruebas: 24 de modelos (\texttt{tests/test\_weibull.py}), 15 del ETL (\texttt{tests/test\_etl\_sintetico.py}) y 8 de la Línea 2 (\texttt{tests/test\_semarnat.py}).
+
+\appendix
+
+\hypertarget{apA}{%
+\chapter{Supuestos y fuentes}\label{apA}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2622}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0721}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2425}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3932}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Entrada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unidad
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Distribución
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fuente
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Capacidad de la batería BEV & kWh & U(35, 85) & IEA GEVO 2025 (BEV \textasciitilde65 kWh) y Adamas (LFP 38.9 kWh) \\
+Emisiones de fabricar la batería & kg CO₂e/kWh & U(56, 100) & datos/procesado/greet\_batpac\_parametros.csv: 56 (LFP), 65 y 100 (NMC111, GREET2018), 79 (NMC811) \\
+Crédito de reciclaje & fracción & U(0.000, 0.150) & \textbf{SUPUESTO}: fracción de las emisiones de fabricar la batería evitada por reciclaje \\
+Fabricación del vehículo sin batería & t CO₂e & U(5.00, 9.00) & \textbf{SUPUESTO}: fabricación del vehículo sin batería de tracción (t CO2e), igual para BEV y gasolina; metodología IEA/GREET \\
+Consumo del eléctrico & kWh/km & U(0.137, 0.200) & EPA fueleconomy.gov (enchufe a rueda) \\
+Pérdidas de transmisión y distribución & fracción & U(0.080, 0.150) & \textbf{SUPUESTO}: pérdidas de transmisión y distribución en México \\
+Kilómetros por año & km & U(8,000, 20,000) & CCA 2009 (34 km/día \textasciitilde{} 12,400 km/año) y BBVA (15,000-20,000) \\
+Rendimiento del auto de gasolina & km/l & U(10, 15) & ICCT: 15.5 km/l promedio de laboratorio de autos nuevos 2016; rango bajado por la brecha laboratorio-calle (\textbf{SUPUESTO}) \\
+Emisiones de la gasolina (pozo a rueda) & kg CO₂e/l & U(2.88, 2.93) & GLEC (2019: 2.88; 2025: 2.9304 kg CO2e/l, pozo a rueda) \\
+Probabilidad de reemplazar la batería & --- & U(0.00, 1.00) & \textbf{SUPUESTO}: si la batería muere antes que el auto, probabilidad de reemplazarla (si no, el auto se desecha) \\
+Vida de la batería (cuantil de la flota) & --- & U(0.00, 1.00) & cuantil de la vida de batería BEV de la flota (Fase 3, mezcla nacional ponderada por ventas) \\
+Vida del vehículo (cuantil) & --- & U(0.00, 1.00) & cuantil de la vida del vehículo (Weibull beta 3, eta 16, \textbf{SUPUESTO} de Fase 3) \\
+Intensidad de la red (cuantil CENACE) & --- & U(0.00, 1.00) & cuantil de la intensidad mensual de la red de CENACE (últimos 24 meses) \\
+Batería de plomo del auto de gasolina & t CO₂e & 0.04 & IEA, EV Life Cycle Assessment Calculator - Methodology (batería de plomo-ácido del auto de gasolina, 0.04 t CO2e) \\
+Energía de activación (Arrhenius) & kJ/mol & Triangular(30, 50, 55) & Bloom et al. 2003, J. Power Sources 119:874-886, doi:10.1016/S0378-7753(03)00196-4 (50-55 kJ/mol, etapa inicial de degradación, celdas NCA). Cota baja de 30 kJ/mol = supuesto de sensibilidad. \\
+Kilómetros por año (flota) & km & Lognormal, mediana 12,400, P90 20,000 & CCA (Tejeda, Le Blanc \& Cía., 2009), Medición y adaptación de variables de actividad vehicular en ciudades tipo de México, Cuadro 6.1: automóviles 34 km/día promedio en 6 ciudades (23-42). p90 = 20,000 km/año: BBVA México (15,000-20,000 km/año). \\
+Factor laboratorio → vehículo & --- & U(1, 2) & \textbf{SUPUESTO}: CALCE descarga al 100\% a 1C; en un auto la profundidad y la corriente son menores, lo que alarga la vida en ciclos equivalentes. Factor a probar en sensibilidad (Fase 6). \\
+Vida calendario a 25 °C & años & Triangular(15, 20, 25) & \textbf{SUPUESTO}: años a 25 °C para perder 20\% solo por envejecimiento calendario. Se combina con el ciclado sumando tasas de pérdida: 1/T = 1/T\_ciclos + 1/T\_calendario. \\
+Vida del vehículo & años & Weibull(β = 3, η = 16) & \textbf{SUPUESTO} (mediana \textasciitilde14 años). Referencia: EPA, vida media de un auto de 13-14 años, citado por El Universal. El auto puede desecharse antes que su batería (riesgo competitivo). Validación (nov 2026): edad promedio del parque mexicano 16.2 años al cierre de 2025 (IDF, Integrate Data Facts; prnewswire.com); la vida al desecho debe ser mayor que la edad promedio, así que la mediana de 14 años es conservadora. \\
+\end{longtable}
+
+\textbf{Tabla A.1.} Entradas del modelo de ciclo de vida, rangos y fuentes (desde \texttt{modelos/config\_fase3.yaml}). «SUPUESTO» marca valores sin dato mexicano directo.
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Año & BEV & PHEV & HEV & Total \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2026 & 29,842 & 34,997 & 134,083 & 198,922 \\
+2030 & 74,497 & 88,733 & 220,893 & 384,123 \\
+2035 & 268,187 & 140,236 & 281,511 & 689,934 \\
+2040 & 413,129 & 151,012 & 299,391 & 863,533 \\
+\end{longtable}
+
+\textbf{Tabla A.2.} Proyección de ventas (mediana, unidades por año) en el escenario base.
+
+\hypertarget{apB}{%
+\chapter{Preguntas que puede hacer el jurado}\label{apB}}
+
+\begin{description}
+\tightlist
+\item[¿Por qué Weibull y no una distribución exponencial?]
+La exponencial supone tasa de falla constante (sin desgaste). En los tres conjuntos el intervalo de β excluye a 1, así que la tasa crece con el uso. Además, Weibull es la distribución límite del mínimo de muchos componentes: una celda falla por su eslabón más débil.
+\item[¿Por qué no descartar las celdas que no llegaron a 80\%?]
+Porque se sesgaría la muestra hacia las celdas que fallan antes. La verosimilitud con censura usa la información correcta: sabemos que vivieron \emph{al menos} ese tiempo (ecuación 4.4).
+\item[¿Por qué la β de laboratorio no se usa para la flota?]
+Porque en el laboratorio todas las celdas se usan igual. En la flota se suman la variabilidad del uso y del clima; por la ecuación 5.7, al crecer la desviación de ln T, β baja de 13 a ≈ 4.
+\item[¿Cómo saben que el techo de participación es correcto?]
+No lo sabemos, y lo decimos: con datos de inicio de curva el techo no es identificable (sección 6.4). Por eso se reportan tres escenarios. Hasta 2030 casi no importa: esas baterías ya están vendidas.
+\item[¿Por qué usar una curva S y no Bass?]
+Bass modela la primera compra de un bien duradero; los autos se reemplazan una y otra vez. Para un mercado de reemplazo lo que satura es la participación de mercado (Fisher--Pry).
+\item[¿Por qué la LSTM perdió si es «inteligencia artificial»?]
+Con \textasciitilde130 meses no hay datos suficientes para estimar sus parámetros, y sobrerreacciona a los saltos. El objetivo era elegir con evidencia, no por sofisticación.
+\item[¿La red eléctrica mexicana, con mucho gas y combustóleo, no anula el beneficio?]
+No. Con la red actual el eléctrico es más limpio en el 99.5\% de las simulaciones, y con una red 15\% más sucia la reducción mediana sigue en 41\%.
+\item[¿Por qué la red no aparece como importante en Sobol?]
+Porque en Sobol se varió solo dentro de su rango actual (393--442 g/kWh), que es estrecho. Su efecto es grande entre escenarios: de 41\% a 67\% de reducción.
+\item[¿El NDVI prueba que la mina de Cananea daña el ambiente?]
+No. Muestra una pérdida significativa de vegetación, pero sin zonas de control ni lluvia no podemos separar el efecto de la mina del de la sequía.
+\item[¿Cómo validaron algo para lo que no hay datos en México?]
+Por partes: ventas con prueba hacia atrás y origen móvil; vida con laboratorio; cada estimador con datos simulados de parámetros conocidos (47 pruebas en total). El resultado final se presenta como escenarios con bandas.
+\item[¿Por qué la red neuronal se programó en NumPy y no con una librería?]
+Para que cada ecuación del documento (9.1--9.4) corresponda a una línea de código verificable y el proyecto no dependa de instalaciones adicionales. La serie de ventas sí usa PyTorch para la LSTM.
+\end{description}
+
+\hypertarget{apC}{%
+\chapter{Glosario}\label{apC}}
+
+\begin{description}
+\tightlist
+\item[BEV / PHEV / HEV]
+Eléctrico de batería; híbrido enchufable; híbrido convencional (no se enchufa, batería pequeña).
+\item[SoH, EoL, RUL]
+Estado de salud (capacidad relativa); fin de vida (SoH \textless{} 0.80); vida útil restante.
+\item[EFC]
+Ciclo equivalente completo: energía cargada igual a la capacidad total del paquete.
+\item[Censura por la derecha]
+Observación de la que solo se sabe que el evento no había ocurrido al terminar la prueba.
+\item[Máxima verosimilitud (MLE)]
+Estimar los parámetros que hacen más probable lo observado.
+\item[Bootstrap]
+Remuestreo con reemplazo de los datos para estimar la incertidumbre de un estimador.
+\item[Arrhenius]
+Ley que relaciona la velocidad de una reacción química con la temperatura.
+\item[Curva S (Fisher--Pry)]
+Trayectoria logística de la sustitución de una tecnología por otra.
+\item[Origen móvil]
+Validación que entrena solo con el pasado de cada fecha y pronostica hacia adelante.
+\item[MASE]
+Error absoluto medio dividido entre el del naive estacional; menor que 1 = mejor que ese pronóstico ingenuo.
+\item[SARIMA, ETS, LightGBM, LSTM]
+Modelo autorregresivo integrado de medias móviles estacional; suavizamiento exponencial; árboles potenciados por gradiente; red neuronal recurrente de memoria larga a corto plazo.
+\item[MLP, ReLU, Adam]
+Perceptrón multicapa; activación max(0, z); optimizador de gradiente con momentos adaptativos.
+\item[Monte Carlo]
+Propagar la incertidumbre muestreando muchas combinaciones de las entradas.
+\item[Índices de Sobol]
+Fracción de la varianza de la salida atribuible a cada entrada (sola o con interacciones).
+\item[NDVI]
+Índice de vegetación de diferencia normalizada: verdor de la superficie visto desde satélite.
+\item[Mann--Kendall, Theil--Sen]
+Prueba no paramétrica de tendencia monótona; pendiente robusta (mediana de pendientes entre pares).
+\item[CENACE, SEN]
+Centro Nacional de Control de Energía; Sistema Eléctrico Nacional.
+\item[GREET]
+Modelo de ciclo de vida de Argonne National Laboratory (EE. UU.) para vehículos y combustibles.
+\end{description}
+
+Documento generado por \texttt{modelos/generar\_extenso.py} el Noviembre de 2026 a partir de los archivos de \texttt{resultados/}. Las gráficas usan una paleta validada para daltonismo. Los logotipos institucionales se cargan desde la carpeta \texttt{logos/} junto a este archivo.
+
+\end{document}

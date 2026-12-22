@@ -16,6 +16,7 @@ y la Ingeniería en Sistemas Automotrices
 > **Propuesta:** [`docs/propuesta_mejorada.md`](docs/propuesta_mejorada.md) (causa, causa raíz, mapeo, DMAIC y propuesta de gestión).
 > **Documento técnico completo:** [`docs/extenso_bateria_ve_mx.html`](docs/extenso_bateria_ve_mx.html)
 > (tablero, planteamiento y procedimiento matemático y estadístico; ábrelo en el navegador).
+> **Versión LaTeX del extenso:** [`docs/latex/`](docs/latex/) (`.tex`, figuras y PDF compilado; compilar con XeLaTeX).
 > **Marco legal:** [`docs/marco_regulatorio.md`](docs/marco_regulatorio.md), con los textos oficiales en `docs/fuentes_primarias/`.
 
 ---
@@ -200,6 +201,7 @@ python -m modelos.ejecutar_figuras                       # 8 figuras en resultad
 python -m modelos.ejecutar_figura_brecha                 # figura 9
 python -m modelos.generar_extenso                        # docs/extenso_bateria_ve_mx.html
 python -m modelos.generar_api_estatica                   # api-estatica/*.json
+python -m modelos.generar_extenso_latex                  # docs/latex/ (requiere pandoc y beautifulsoup4)
 ```
 
 Reglas del proyecto: Python reproducible, semilla `42`, rutas relativas, ningún dato inventado, intervalos de
