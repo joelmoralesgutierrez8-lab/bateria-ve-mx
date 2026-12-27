@@ -8,7 +8,7 @@ import pandas as pd
 import yaml
 
 from etl import limpieza as L
-from etl.utils import (RAIZ, cargar_config, fijar_semilla, fila_dataset_ausente, logger, resumen_faltantes, ruta)
+from etl.utils import RAIZ, cargar_config, fijar_semilla, fila_dataset_ausente, logger, resumen_faltantes, ruta
 
 log = logger("etl")
 
@@ -97,8 +97,9 @@ def tabla_faltantes(res: dict[str, dict], cfg: dict) -> pd.DataFrame:
     t = pd.concat(partes, ignore_index=True)
     destino = ruta(cfg["rutas"]["procesado"]) / "tabla_datos_faltantes.csv"
     t.to_csv(destino, index=False)
-    (destino.with_suffix(".md")).write_text(t.fillna("").to_markdown(index=False)
-                                            if _tiene_tabulate() else t.to_string(index=False), encoding="utf-8")
+    t_md = t.astype(object).fillna("")
+    (destino.with_suffix(".md")).write_text(t_md.to_markdown(index=False)
+                                            if _tiene_tabulate() else t_md.to_string(index=False), encoding="utf-8")
     return t
 
 

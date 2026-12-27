@@ -9,7 +9,9 @@ Línea 2 · Gestión inteligente de baterías (VE / híbridos) · Metodología D
 Instituto Politécnico Nacional · Proyecto interdisciplinario de la Licenciatura en Ciencia de Datos
 y la Ingeniería en Sistemas Automotrices
 
-`Python 3.12` · `semilla 42` · `47 pruebas` · `10 fuentes` · `México 2016–2035 (horizonte 2040)`
+[![CI](https://github.com/joelmoralesgutierrez8-lab/bateria-ve-mx/actions/workflows/ci.yml/badge.svg)](https://github.com/joelmoralesgutierrez8-lab/bateria-ve-mx/actions/workflows/ci.yml)
+
+`Python 3.12` · `uv.lock` · `semilla 42` · `54 pruebas` · `10 fuentes` · `México 2016–2035 (horizonte 2040)`
 
 </div>
 
@@ -178,30 +180,35 @@ vida del vehículo (0.23). La red eléctrica pesa entre escenarios (reducción d
 
 ## Reproducir
 
-```powershell
-python -m venv .venv ; .venv\Scripts\activate
-pip install -r requirements.txt                          # + statsmodels, lightgbm, torch, matplotlib para fases 4 y 8
+Funciona igual en **Linux, macOS y Windows** con [`uv`](https://docs.astral.sh/uv/) y dependencias fijadas en `pyproject.toml` + `uv.lock`:
 
-python -m etl.descargas verificar                        # qué archivos manuales faltan (+ sha256)
-python -m etl.ejecutar_etl                               # limpieza
-python -m unittest discover -s tests                     # 47 pruebas (15 de ETL + 24 de modelos + 8 de Línea 2)
+```bash
+# 1. Instalar entorno reproducible (núcleo ETL + modelos base + pruebas)
+uv sync --frozen --dev
 
-python -m modelos.ejecutar_vida_util                     # fin de vida y Weibull con censura
-python -m modelos.ejecutar_vida_flota                    # vida de batería por estado (Arrhenius)
-python -m modelos.ejecutar_ventas                        # curva S y validación de origen móvil
-python -m modelos.ejecutar_flujo_eol                     # baterías retiradas 2016–2040
-python -m modelos.ejecutar_series                        # STL, ADF/KPSS, Ljung–Box
-python -m modelos.ejecutar_soh                           # red neuronal para SoH
-python -m modelos.ejecutar_riesgo                        # CO2 Monte Carlo y Sobol
-python -m modelos.ejecutar_etica                         # NDVI y reparto de emisiones
-python -m modelos.ejecutar_segunda_vida                  # KPI de segunda vida
-python -m modelos.ejecutar_reciclaje_retrasado           # llegada al reciclaje con segunda vida
-python -m modelos.ejecutar_brecha_reciclaje              # brecha contra SEMARNAT
-python -m modelos.ejecutar_figuras                       # 8 figuras en resultados/figuras/
-python -m modelos.ejecutar_figura_brecha                 # figura 9
-python -m modelos.generar_extenso                        # docs/extenso_bateria_ve_mx.html
-python -m modelos.generar_api_estatica                   # api-estatica/*.json
-python -m modelos.generar_extenso_latex                  # docs/latex/ (requiere pandoc y beautifulsoup4)
+# Extras opcionales según lo que vayas a ejecutar:
+# uv sync --frozen --extra modelos       # statsmodels, lightgbm, torch, matplotlib (fases 4 y 8)
+# uv sync --frozen --extra oxford        # archivos MATLAB v7.3 (mat73)
+# uv sync --frozen --extra stac          # NDVI Landsat vía Planetary Computer
+# uv sync --frozen --extra docs          # exportación a LaTeX (beautifulsoup4)
+
+# 2. Diagnóstico del entorno y pruebas (54 pruebas con pytest + ruff)
+uv run bateria-ve-mx info
+uv run ruff check .
+uv run pytest -v
+
+# 3. Verificación de fuentes crudas, ETL y pipeline completo (CLI multiplataforma)
+uv run bateria-ve-mx verificar           # qué archivos manuales faltan (+ sha256)
+uv run bateria-ve-mx etl                 # limpieza -> datos/procesado/
+uv run bateria-ve-mx modelos             # corre fases 3–7, Línea 2, figuras y entregables en orden
+uv run bateria-ve-mx api --local         # API local de solo lectura en http://127.0.0.1:8000/resumen
+```
+
+También puedes correr cada módulo de forma individual (`uv run python -m modelos.ejecutar_vida_util`, `uv run python -m modelos.ejecutar_ventas`, etc.) o validar en un contenedor limpio:
+
+```bash
+docker build -t bateria-ve-mx .
+docker run --rm bateria-ve-mx
 ```
 
 Reglas del proyecto: Python reproducible, semilla `42`, rutas relativas, ningún dato inventado, intervalos de
@@ -210,16 +217,20 @@ incertidumbre en todo resultado y, cuando un modelo simple gana, se dice.
 ## Estructura
 
 ```
+pyproject.toml, uv.lock definición del paquete, CLI (bateria-ve-mx) y dependencias fijadas
+.github/workflows/      integración continua (ruff + pytest + build en Linux y Windows)
+Dockerfile              entorno aislado para validar pruebas desde cero
 config/                 configuración del ETL, fichas de fuentes, plantillas
 datos/crudo|procesado/  datos originales (con sha256) y tablas limpias
 etl/                    descarga y limpieza
+herramientas/           CLI multiplataforma y scripts de descarga
 modelos/                código por fase + config_fase3.yaml (todos los supuestos con fuente)
 resultados/fase3..7/    tablas de cada fase · resultados/figuras/ las 9 gráficas
 resultados/segunda_vida/, brecha/, sensibilidad_umbral_70/   Línea 2
 docs/                   extenso HTML, plantilla, logos/ (coloca aquí los logotipos oficiales)
 index.html              página de entrada para hosting (tablero + endpoints)
 api-estatica/           API estática: JSON generados desde resultados/
-tests/                  47 pruebas
+tests/                  54 pruebas (pytest / unittest)
 ```
 
 ## Fuentes de datos

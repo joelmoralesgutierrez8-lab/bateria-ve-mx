@@ -102,10 +102,6 @@ class TestEol(unittest.TestCase):
         self.assertFalse(out.loc["C", "incluida"])          # referencia anómala vs nominal
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestArrheniusYFlota(unittest.TestCase):
     def test_af_es_uno_en_referencia_y_crece_con_t(self):
         from modelos.vida_util.arrhenius import factor_aceleracion
@@ -211,3 +207,7 @@ class TestCicloVida(unittest.TestCase):
         self.assertAlmostEqual(o["bev_g_km"][0], (6 + 6) * 1e6 / 150000 + 80, places=6)   # 160 g/km
         self.assertAlmostEqual(o["gas_g_km"][0], 6e6 / 150000 + 290, places=6)            # 330 g/km
         self.assertAlmostEqual(o["equilibrio_km"][0], 6e6 / 210, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

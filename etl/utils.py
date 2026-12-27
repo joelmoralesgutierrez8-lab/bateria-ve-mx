@@ -53,13 +53,15 @@ def sha256(path: Path) -> str:
 
 def registrar_descarga(manifiesto: Path, archivo: Path, fuente: str, url: str, nota: str = "") -> None:
     """Deja constancia (fuente, URL, fecha, sha256) de cada archivo crudo -> reproducibilidad."""
+    clave = archivo.relative_to(RAIZ).as_posix()
     fila = pd.DataFrame([{
-        "archivo": str(archivo.relative_to(RAIZ)), "fuente": fuente, "url": url,
+        "archivo": clave, "fuente": fuente, "url": url,
         "fecha_registro": date.today().isoformat(), "sha256": sha256(archivo), "nota": nota,
     }])
     if manifiesto.exists():
         previo = pd.read_csv(manifiesto)
-        fila = pd.concat([previo[previo["archivo"] != fila.loc[0, "archivo"]], fila])
+        previo["archivo"] = previo["archivo"].astype(str).str.replace("\\", "/", regex=False)
+        fila = pd.concat([previo[previo["archivo"] != clave], fila], ignore_index=True)
     manifiesto.parent.mkdir(parents=True, exist_ok=True)
     fila.to_csv(manifiesto, index=False)
 
