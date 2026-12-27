@@ -20,6 +20,7 @@ import base64
 import datetime as dt
 import json
 import math
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -492,8 +493,7 @@ $$Q(y)=R_{{\\text{{rec}}}}(y)+(1-a)\\big[R_{{\\text{{veh}}}}(y)+R_{{\\text{{2a}}
 
 # ------------------------------------------------------------------ planteamiento desde la propuesta
 # Secciones de docs/propuesta_mejorada.md que entran al extenso (las demás ya están en la Parte II).
-import re as _re_mod
-_re_num = _re_mod.compile(r"^\d+\.\s*")
+_re_num = re.compile(r"^\d+\.\s*")
 SECCIONES_PLANTEAMIENTO = ("Línea temática", "1.", "2.", "3.", "4.", "7.", "8.", "9.", "10.")
 
 

@@ -155,10 +155,10 @@ def origen_movil(y: pd.Series, modelos: dict, origenes: int, h: int, semilla: in
             try:
                 p = np.asarray(f(entreno, len(real), semilla))[: len(real)]
             except ImportError as e:
-                warnings.warn(f"{nombre} omitido (falta la librería): {e}")
+                warnings.warn(f"{nombre} omitido (falta la librería): {e}", stacklevel=2)
                 continue
             except Exception as e:                       # un modelo que falla no detiene la validación
-                warnings.warn(f"{nombre} falló en el origen {y.index[o]:%Y-%m}: {type(e).__name__}: {e}")
+                warnings.warn(f"{nombre} falló en el origen {y.index[o]:%Y-%m}: {type(e).__name__}: {e}", stacklevel=2)
                 continue
             for k in range(len(real)):
                 filas.append({"modelo": nombre, "origen": y.index[o], "horizonte": k + 1, "real": real[k],

@@ -161,7 +161,7 @@ def fig_weibull(salida):
         tt = np.linspace(0, tmax, 300)
         ax.plot(tt, W.supervivencia(tt, par.loc[c, "beta"], par.loc[c, "eta"]), color=AZUL, lw=2, label="Weibull (MLE)")
         ax.step(np.append(x, tmax), np.append(y, y[-1]), where="post", color=TINTA2, lw=1.4, label="Kaplan-Meier")
-        km = lambda v: y[np.searchsorted(x, v, side="right") - 1]
+        km = lambda v, _x=x, _y=y: _y[np.searchsorted(_x, v, side="right") - 1]
         ax.plot(cens, [km(v) for v in cens], "|", color=NARANJA, ms=10, mew=2, label="censurada")
         estilo(ax, tit)
         ax.text(0.03, 0.06, f"β = {par.loc[c,'beta']:.1f}\nη = {par.loc[c,'eta']:,.0f}", transform=ax.transAxes,
@@ -177,8 +177,9 @@ def fig_weibull(salida):
 
 def fig_curva_s(salida):
     import yaml
-    from modelos.ventas.preparar import anual, serie_nacional_mensual
+
     from modelos.ventas import curva_s as CS
+    from modelos.ventas.preparar import anual, serie_nacional_mensual
     cfg = yaml.safe_load(open(RAIZ / "modelos/config_fase3.yaml", encoding="utf-8"))["ventas"]
     a = anual(serie_nacional_mensual(pd.read_csv(RAIZ / "datos/procesado/inegi_ventas_entidad_mes.csv")),
               cfg["mercado_total_anual"], cfg["anio_parcial"])

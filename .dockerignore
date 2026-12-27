@@ -1,0 +1,13 @@
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+_to_delete/
+docs/latex/
+datos/crudo/*/*.zip
+datos/crudo/*/*.mat
+datos/crudo/*/*.xlsx

@@ -18,14 +18,13 @@ All commands run from this directory (the repo root) as modules (`python -m ...`
 (`from etl.utils import ...`, `from modelos.vida_util import ...`), so running files directly breaks.
 Windows / PowerShell; set `$env:PYTHONIOENCODING = "utf-8"` if console output with accents fails.
 
-```powershell
-.venv\Scripts\activate
-pip install -r requirements.txt          # core ETL; phases 4/8 also need statsmodels, lightgbm, torch, matplotlib
-                                         # NDVI download needs requirements-stac.txt
-
-python -m unittest discover -s tests                              # all tests (unittest, not pytest)
-python -m unittest tests.test_weibull                             # one file
-python -m unittest tests.test_weibull.TestDistribucion.test_cdf_y_cuantil_son_inversas   # one test
+```bash
+uv sync --frozen --dev                                   # core ETL + package + pytest/ruff (use --extra modelos|stac|docs as needed)
+uv run bateria-ve-mx info                                # environment diagnostics
+uv run ruff check .                                      # lint checks
+uv run pytest -v                                         # all tests (54 tests: unittest + pytest)
+uv run pytest tests/test_weibull.py                      # one file
+uv run pytest tests/test_weibull.py -k test_cdf_y_cuantil_son_inversas
 ```
 
 Pipeline (order matters — later steps read CSV/NPZ outputs of earlier ones):

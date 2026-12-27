@@ -18,9 +18,9 @@ from modelos.comun.semillas import fijar_semillas
 from modelos.riesgo.ciclo_vida import evaluar
 from modelos.riesgo.sobol import indices
 from modelos.ventas.preparar import participacion_entidad
+from modelos.vida_util import weibull as W
 from modelos.vida_util.arrhenius import temperaturas_por_entidad
 from modelos.vida_util.flota import simular_vidas
-from modelos.vida_util import weibull as W
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -103,7 +103,7 @@ def main() -> None:
     for nombre, factor in ESCENARIOS_RED.items():
         qr = q_red if factor is None else (lambda u, fct=factor: q_red(u) * fct)
         o = evaluar(x, q_bat, q_veh, qr, plomo)
-        q = lambda k: np.quantile(o[k], [0.05, 0.5, 0.95])
+        q = lambda k, _o=o: np.quantile(_o[k], [0.05, 0.5, 0.95])
         esc.append({"escenario_red": nombre, "i_red_p50": float(np.median(o["i_red"])),
                     **{f"bev_{p}": v for p, v in zip(["p5", "p50", "p95"], q("bev_g_km"))},
                     "gas_p50": float(np.median(o["gas_g_km"])),

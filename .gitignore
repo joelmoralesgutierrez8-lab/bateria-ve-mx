@@ -7,7 +7,13 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
 *.egg-info/
+dist/
+build/
 
 # --- Archivos pesados / comprimidos ---
 *.zip
@@ -39,6 +45,7 @@ datos/procesado/*
 # --- Copias de respaldo y temporales ---
 _to_delete/
 Claude outputs/
+herramientas/log_corrida.txt
 *.bak
 *.tmp
 ~$*

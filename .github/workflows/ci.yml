@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar uv y Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - name: Instalar dependencias fijadas
+        run: uv sync --frozen --dev
+
+      - name: Verificar estilo y posibles errores con ruff
+        run: uv run ruff check .
+
+      - name: Verificar CLI y diagnóstico del entorno
+        run: uv run bateria-ve-mx info
+
+      - name: Ejecutar pruebas con pytest
+        run: uv run pytest -v --cov=etl --cov=modelos --cov=api --cov-report=term-missing
+
+      - name: Verificar empaquetado (sdist y wheel)
+        run: uv build

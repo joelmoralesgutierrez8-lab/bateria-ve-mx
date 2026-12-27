@@ -3,7 +3,6 @@ normaliza el DataFrame. La parte pura se prueba con datos sintéticos (tests/); 
 debe revisarse en tu primera corrida (el log avisa de cualquier columna o estructura inesperada)."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import numpy as np
@@ -268,7 +267,7 @@ def leer_oxford(path: Path) -> pd.DataFrame:
         from scipy.io import loadmat
         m = loadmat(path, struct_as_record=False, squeeze_me=True)
     except NotImplementedError:      # MATLAB v7.3 (HDF5)
-        import mat73                  # pip install mat73
+        import mat73  # pip install mat73
         m = mat73.loadmat(str(path))
     datos = {k: v for k, v in m.items() if not k.startswith("__")}
     if len(datos) == 1:               # a veces todo viene bajo una sola llave
