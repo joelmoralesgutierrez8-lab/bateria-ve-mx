@@ -39,6 +39,7 @@ BLOQUES_MODELOS: dict[str, list[str]] = {
     "figuras": [
         "modelos.ejecutar_figuras",
         "modelos.ejecutar_figura_brecha",
+        "modelos.ejecutar_figuras_readme",
     ],
     "entregables": [
         "modelos.generar_extenso",
